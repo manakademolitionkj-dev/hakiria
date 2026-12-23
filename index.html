@@ -1,0 +1,3004 @@
+<!DOCTYPE html>
+<html lang="ja"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#f7f8f4">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="ハキリア">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Ccircle cx='22' cy='22' r='21' fill='%23e6efe9'/%3E%3Cpath d='M21.4 27.0 C22.0 16.0,28.2 8.8,36.2 7.6 C39.6 13.4,39.4 19.6,36.6 24.0 C31.6 19.8,25.2 21.0,22.1 27.6 Z' fill='%232d6e3e'/%3E%3Cpath d='M16.6 29.4 L13.8 26.8 L9.2 33.6 M17.7 29.5 L16.8 31.3 L15.6 33.6 M18.8 29.0 L20.5 30.8 L22.0 33.6' stroke='%237a3e2d' stroke-width='1.1' fill='none' stroke-linecap='round'/%3E%3Cellipse cx='13.2' cy='28.4' rx='2.3' ry='1.55' transform='rotate(-18 13.2 28.4)' fill='%237a3e2d'/%3E%3Cellipse cx='17.8' cy='28.8' rx='1.7' ry='0.95' transform='rotate(-12 17.8 28.8)' fill='%237a3e2d'/%3E%3Cellipse cx='20.6' cy='27.5' rx='1.4' ry='1.15' transform='rotate(-24 20.6 27.5)' fill='%237a3e2d'/%3E%3C/svg%3E">
+  <title>ハキリア hakiria</title>
+  <style>
+    /* =========================================================================
+       デザインシステム（植物標本・和紙トーン / ゼロCDN）
+       ========================================================================= */
+    :root {
+      --bg-paper: #f7f8f4;
+      --bg-card: #ffffff;
+      --bg-subtle: #eff2eb;
+      --forest: #1e4d33;
+      --forest-light: #2b6645;
+      --forest-pale: #e6efe9;
+      --border: #dce3d8;
+      --border-strong: #c5d1bf;
+      --amber: #b87324;
+      --amber-pale: #faf3ea;
+      --ink: #1b241e;
+      --ink-muted: #627067;
+      --ink-faint: #8c9990;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 3px rgba(27, 36, 30, 0.05);
+      --shadow-md: 0 6px 20px rgba(27, 36, 30, 0.09);
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+      --font-serif: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", Georgia, "Times New Roman", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+    }
+
+    /* レイアウト */
+    .app-shell {
+      max-width: 640px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 76px;
+    }
+
+    /* ヘッダー */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(247, 248, 244, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px 10px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    /* さりげないハキリアリ & 階層ごとの落ち葉 */
+    .ant-spot {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      pointer-events: none;
+      user-select: none;
+      overflow: visible;
+    }
+
+    .ant-spot-right {
+      justify-content: flex-end;
+      padding-right: 12px;
+      margin-bottom: -1px;
+      height: 22px;
+    }
+
+    .ant-spot-left {
+      justify-content: flex-start;
+      padding-left: 12px;
+      margin-bottom: -1px;
+      height: 22px;
+    }
+
+    .ant-graph-walker {
+      position: absolute;
+      bottom: 4px;
+      left: 10px;
+      pointer-events: none;
+      opacity: 0.9;
+    }
+
+    .page-floor {
+      margin-top: 24px;
+      padding: 8px 0 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      opacity: 0.85;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .modal-floor {
+      margin-top: 20px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      opacity: 0.85;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      font-feature-settings: "palt" 1;
+      color: var(--forest);
+    }
+
+    .brand-sub {
+      font-family: var(--font-serif);
+      font-size: 13px;
+      color: var(--forest-light);
+      font-weight: 400;
+      letter-spacing: 0.05em;
+      margin-left: 4px;
+    }
+
+    .btn-metabolism {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--forest);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .btn-metabolism:hover { background: var(--forest-light); }
+    .btn-metabolism:active { transform: scale(0.97); }
+    .btn-metabolism:disabled { opacity: 0.55; cursor: wait; }
+
+    .status-bar {
+      margin-top: 8px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .status-bar::-webkit-scrollbar { display: none; }
+
+    /* メインコンテンツ */
+    .main-view {
+      flex: 1;
+      padding: 14px 16px 24px;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* 共通パーツ */
+    .search-box {
+      position: relative;
+      margin-bottom: 12px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 14px 10px 36px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .search-input:focus { border-color: var(--forest); }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 15px;
+      height: 15px;
+      color: var(--ink-faint);
+      pointer-events: none;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 16px 0 8px;
+    }
+
+    .section-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      letter-spacing: 0.06em;
+    }
+
+    .sort-toggle {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      padding: 2px;
+      border: 1px solid var(--border);
+    }
+
+    .sort-btn {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      color: var(--ink-muted);
+      transition: all 0.15s;
+    }
+
+    .sort-btn.active {
+      background: var(--bg-card);
+      color: var(--forest);
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* カード一覧 */
+    .card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .record-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s, transform 0.1s;
+      cursor: pointer;
+    }
+
+    .record-card:hover { border-color: var(--border-strong); }
+    .record-card:active { transform: scale(0.995); }
+
+    .record-card-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .record-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 4px;
+      font-size: 10.5px;
+      color: var(--ink-faint);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 600;
+      background: var(--bg-subtle);
+      color: var(--ink-muted);
+    }
+
+    .badge-forest { background: var(--forest-pale); color: var(--forest); }
+    .badge-amber { background: var(--amber-pale); color: var(--amber); }
+
+    .record-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0 0 4px;
+      line-height: 1.4;
+    }
+
+    .record-snippet {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin: 0 0 8px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .tag-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: var(--bg-subtle);
+      color: var(--forest);
+      border: 1px solid transparent;
+    }
+
+    .tag-chip.clickable:hover {
+      border-color: var(--forest);
+      background: var(--forest-pale);
+    }
+
+    .record-thumb {
+      width: 64px;
+      height: 64px;
+      border-radius: var(--radius-sm);
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      flex-shrink: 0;
+    }
+
+    /* つながり（1中心 + 周囲6語 固定レイアウト） */
+    .topic-chips-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .topic-chips-scroll::-webkit-scrollbar { display: none; }
+
+    .quick-chip {
+      flex-shrink: 0;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      transition: all 0.15s;
+    }
+
+    .quick-chip.active {
+      background: var(--forest);
+      border-color: var(--forest);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .graph-stage {
+      position: relative;
+      width: 100%;
+      height: 310px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      margin-bottom: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .graph-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .graph-node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      max-width: 42%;
+      padding: 7px 12px;
+      border-radius: 999px;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 12px;
+      font-weight: 600;
+      transition: transform 0.15s, background 0.15s, border-color 0.15s;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .graph-node.center {
+      background: var(--forest);
+      color: #ffffff;
+      border: 2px solid var(--forest);
+      font-size: 13px;
+      padding: 9px 16px;
+      z-index: 4;
+      cursor: default;
+    }
+
+    .graph-node.sat-cooccur {
+      background: var(--bg-card);
+      color: var(--ink);
+      border: 1.5px solid var(--forest);
+      z-index: 3;
+    }
+
+    .graph-node.sat-cooccur:hover {
+      background: var(--forest-pale);
+      transform: translate(-50%, -50%) scale(1.04);
+    }
+
+    .graph-node.sat-ai {
+      background: var(--amber-pale);
+      color: var(--amber);
+      border: 1.5px dashed var(--amber);
+      z-index: 3;
+    }
+
+    .graph-node.sat-ai:hover {
+      transform: translate(-50%, -50%) scale(1.04);
+    }
+
+    .graph-legend {
+      position: absolute;
+      bottom: 8px;
+      right: 12px;
+      display: flex;
+      gap: 10px;
+      font-size: 10px;
+      color: var(--ink-faint);
+      pointer-events: none;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .legend-line {
+      width: 14px;
+      height: 0;
+      border-top: 2px solid var(--forest);
+    }
+
+    .legend-line.dashed {
+      border-top: 2px dashed var(--amber);
+    }
+
+    /* 紙面グリッド */
+    .pages-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 420px) {
+      .pages-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .page-tile {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s;
+    }
+
+    .page-tile:hover { border-color: var(--forest); }
+
+    .page-tile-img-wrap {
+      aspect-ratio: 4 / 3;
+      background: var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      color: var(--ink-faint);
+      font-size: 11px;
+    }
+
+    .page-tile-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .page-tile-foot {
+      padding: 7px 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+    }
+
+    .page-tile-label {
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .page-tile-count {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-faint);
+      flex-shrink: 0;
+    }
+
+    /* 搬入タブ */
+    .intake-block {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .intake-block-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--forest);
+      margin: 0 0 10px;
+      letter-spacing: 0.04em;
+    }
+
+    .drop-zone {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--bg-paper);
+      padding: 22px 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      display: block;
+    }
+
+    .drop-zone.dragover {
+      border-color: var(--forest);
+      background: var(--forest-pale);
+    }
+
+    .drop-zone-main {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .drop-zone-sub {
+      font-size: 11px;
+      color: var(--ink-faint);
+      margin-top: 4px;
+    }
+
+    .field-textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-paper);
+      font-size: 13px;
+      resize: vertical;
+      outline: none;
+    }
+
+    .field-textarea:focus { border-color: var(--forest); }
+
+    .field-input, .field-select {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-paper);
+      font-size: 13px;
+      outline: none;
+      margin-bottom: 8px;
+    }
+
+    .field-input:focus, .field-select:focus { border-color: var(--forest); }
+
+    .field-label {
+      display: block;
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .hop-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .btn-hop-back {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .btn-hop-back:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    .btn-danger-outline {
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #d9b8b8;
+      background: #fff;
+      color: #9e3a3a;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .btn-danger-outline.armed {
+      background: #9e3a3a;
+      border-color: #9e3a3a;
+      color: #ffffff;
+    }
+
+    .edit-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--forest);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 10px;
+      transition: background 0.15s;
+    }
+
+    .btn-primary:hover { background: var(--forest-light); }
+    .btn-primary:disabled { opacity: 0.55; cursor: wait; }
+
+    .btn-outline {
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--forest);
+      background: var(--forest-pale);
+    }
+
+    .btn-danger-text {
+      font-size: 11.5px;
+      color: var(--ink-faint);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .photo-preview-box {
+      position: relative;
+      margin-bottom: 10px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      max-height: 180px;
+      display: none;
+    }
+
+    .photo-preview-box.has-img { display: block; }
+    .photo-preview-box img { width: 100%; height: 180px; object-fit: cover; display: block; }
+
+    .btn-clear-img {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(27, 36, 30, 0.75);
+      color: #ffffff;
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .intake-status {
+      margin-top: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--forest);
+      min-height: 16px;
+    }
+
+    /* ボトムナビゲーション */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+    }
+
+    .bottom-nav-inner {
+      max-width: 640px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      height: 60px;
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--ink-faint);
+      font-size: 10.5px;
+      font-weight: 600;
+      transition: color 0.15s;
+    }
+
+    .nav-btn svg { width: 20px; height: 20px; }
+    .nav-btn.active { color: var(--forest); }
+
+    /* モーダル */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(20, 28, 23, 0.55);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    @media (min-width: 640px) {
+      .modal-backdrop { align-items: center; padding: 20px; }
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 620px;
+      max-height: 90vh;
+      background: var(--bg-paper);
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+
+    @media (min-width: 640px) {
+      .modal-sheet { border-radius: var(--radius-lg); }
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+    }
+
+    .modal-head-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .modal-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-icon-sm {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-paper);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .btn-icon-sm.pinned {
+      background: var(--forest);
+      border-color: var(--forest);
+      color: #ffffff;
+    }
+
+    .modal-body {
+      padding: 16px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    /* 原本ビューア */
+    .photo-viewer {
+      background: #1a211d;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .photo-stage {
+      width: 100%;
+      min-height: 200px;
+      max-height: 360px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: auto;
+      padding: 10px;
+    }
+
+    .photo-stage.zoomed {
+      max-height: 70vh;
+      align-items: flex-start;
+      justify-content: flex-start;
+    }
+
+    .photo-stage img {
+      max-width: 100%;
+      max-height: 340px;
+      object-fit: contain;
+      transition: transform 0.2s ease;
+    }
+
+    .photo-stage.zoomed img {
+      max-width: none;
+      max-height: none;
+      width: 180%;
+    }
+
+    .photo-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 12px;
+      background: rgba(0, 0, 0, 0.35);
+      color: #e5ebe7;
+      font-size: 11px;
+    }
+
+    .photo-toolbar-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .photo-tool-btn {
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-size: 11px;
+    }
+
+    .photo-tool-btn:hover { background: rgba(255, 255, 255, 0.25); }
+
+    .detail-text {
+      white-space: pre-wrap;
+      font-size: 13.5px;
+      line-height: 1.7;
+      color: var(--ink);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin: 10px 0 14px;
+    }
+
+    .excerpt-item {
+      border-left: 3px solid var(--forest);
+      background: var(--bg-card);
+      padding: 8px 12px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+      white-space: pre-wrap;
+    }
+
+    .neighbor-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      margin-bottom: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .neighbor-item:hover { border-color: var(--forest); }
+
+    .neighbor-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* トースト */
+    .toast {
+      position: fixed;
+      bottom: 74px;
+      left: 50%;
+      transform: translateX(-50%) translateY(12px);
+      background: var(--ink);
+      color: #ffffff;
+      font-size: 11.5px;
+      font-family: var(--font-mono);
+      padding: 7px 14px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 80;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .empty-note {
+      text-align: center;
+      padding: 28px 12px;
+      color: var(--ink-faint);
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ヘッダー -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand">
+          <!-- 抽象化ハキリアリ（長い後ろ脚・小さな胴体・円弧切り欠きの大きな葉片） -->
+          <svg class="brand-icon" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+            <circle cx="22" cy="22" r="21" fill="#e6efe9"></circle>
+            <!-- 顎から前上方に掲げる円弧切り欠きの葉片 -->
+            <path d="M21.4 27.0 C22.0 16.0, 28.2 8.8, 36.2 7.6 C39.6 13.4, 39.4 19.6, 36.6 24.0 C31.6 19.8, 25.2 21.0, 22.1 27.6 Z" fill="#2d6e3e"></path>
+            <path d="M22.4 26.0 C25.4 19.2, 30.0 13.2, 35.2 8.8" stroke="#4f945f" stroke-width="0.9" stroke-linecap="round"></path>
+            <!-- 奥の脚（位相をずらして2本だけ添える） -->
+            <path d="M16.4 29.4 L14.4 27.4 L11.4 33.4 M18.4 29.2 L19.8 31.2 L20.8 33.4" stroke="#a97564" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round"></path>
+            <!-- 手前の脚（後ろ脚を長く・中脚と前脚は非対称に） -->
+            <path d="M16.6 29.4 L13.8 26.8 L9.2 33.6 M17.7 29.5 L16.8 31.3 L15.6 33.6 M18.8 29.0 L20.5 30.8 L22.0 33.6" stroke="#7a3e2d" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round"></path>
+            <!-- 触角 -->
+            <path d="M21.4 26.6 L22.8 25.0 L23.8 25.6 M21.0 26.4 L22.0 24.8" stroke="#7a3e2d" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"></path>
+            <!-- 小さな腹・くびれ・胸・頭 -->
+            <ellipse cx="13.2" cy="28.4" rx="2.3" ry="1.55" transform="rotate(-18 13.2 28.4)" fill="#7a3e2d"></ellipse>
+            <path d="M15.3 29.0 L16.3 29.2" stroke="#7a3e2d" stroke-width="0.95" stroke-linecap="round"></path>
+            <ellipse cx="17.8" cy="28.8" rx="1.7" ry="0.95" transform="rotate(-12 17.8 28.8)" fill="#7a3e2d"></ellipse>
+            <ellipse cx="20.6" cy="27.5" rx="1.4" ry="1.15" transform="rotate(-24 20.6 27.5)" fill="#7a3e2d"></ellipse>
+          </svg>
+          <div>
+            <span class="brand-title">ハキリア</span>
+            <span class="brand-sub">hakiria</span>
+          </div>
+        </div>
+        <button id="btn-metabolism" class="btn-metabolism" onclick="triggerMetabolism()">
+          一晩すすめる
+        </button>
+      </div>
+      <div id="status-bar" class="status-bar">代謝 #0 ｜ 揮発 0.88 ｜ 仮通路 +0 ｜ 最終 —</div>
+    </header>
+
+    <!-- メインビュー -->
+    <main class="main-view">
+      <!-- 1. 巣 (Nest) -->
+      <section id="tab-nest" class="tab-panel active">
+        <!-- 検索窓の上を歩く小さなアリ（標準の帆型葉片） -->
+        <div class="ant-spot ant-spot-right" aria-hidden="true">
+          <svg width="38" height="22" viewBox="0 0 48 30" fill="none">
+            <path d="M22.2 21.8 C22.8 11.5, 29.2 4.2, 37.8 3.0 C41.4 8.6, 41.2 14.8, 38.2 19.2 C33.0 15.0, 26.2 16.0, 22.9 22.4 Z" fill="#3a7d44"></path>
+            <path d="M23.2 20.8 C26.4 14.0, 31.4 8.2, 36.8 4.2" stroke="#62a86c" stroke-width="0.85" stroke-linecap="round"></path>
+            <path d="M17.0 24.2 L14.8 22.2 L11.4 28.3 M19.2 24.0 L20.6 26.2 L21.6 28.3" stroke="#a97564" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M17.2 24.2 L14.2 21.6 L9.2 28.5 M18.4 24.3 L17.4 26.2 L16.0 28.5 M19.6 23.8 L21.4 25.8 L23.0 28.5" stroke="#7a3e2d" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M22.4 21.4 L23.8 19.8 L24.8 20.4 M22.0 21.2 L23.0 19.6" stroke="#7a3e2d" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"></path>
+            <ellipse cx="13.5" cy="23.2" rx="2.4" ry="1.65" transform="rotate(-18 13.5 23.2)" fill="#7a3e2d"></ellipse>
+            <path d="M15.7 23.8 L16.8 24.0" stroke="#7a3e2d" stroke-width="1.0" stroke-linecap="round"></path>
+            <ellipse cx="18.4" cy="23.6" rx="1.8" ry="1.0" transform="rotate(-12 18.4 23.6)" fill="#7a3e2d"></ellipse>
+            <ellipse cx="21.4" cy="22.2" rx="1.45" ry="1.2" transform="rotate(-25 21.4 22.2)" fill="#7a3e2d"></ellipse>
+          </svg>
+        </div>
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5" stroke-linecap="round"></path>
+          </svg>
+          <input id="nest-search" class="search-input" type="search" placeholder="語・見出し・本文で絞る" oninput="renderNest()">
+        </div>
+
+        <div id="pins-section" style="display:none;">
+          <div class="section-head">
+            <span class="section-title">標本</span>
+          </div>
+          <div id="pins-list" class="card-list"></div>
+        </div>
+
+        <div class="section-head">
+          <span id="nest-count" class="section-title">記録 0</span>
+          <div class="sort-toggle">
+            <button id="sort-active" class="sort-btn active" onclick="setNestSort('active')">活性順</button>
+            <button id="sort-import" class="sort-btn" onclick="setNestSort('import')">取込順</button>
+          </div>
+        </div>
+        <div id="nest-list" class="card-list"></div>
+
+        <!-- 階層3（巣・集積層）：黄緑〜オリーブへ変色し始めた落ち葉 -->
+        <div class="page-floor" aria-hidden="true">
+          <svg width="24" height="16" viewBox="0 0 24 16" fill="none">
+            <path d="M2 12 C6 4, 15 2, 22 5 C19 9, 17 12, 13 14 C11 10, 6 10, 2 12 Z" fill="#829248"></path>
+          </svg>
+          <svg width="20" height="14" viewBox="0 0 20 14" fill="none">
+            <path d="M18 11 C13 3, 6 2, 2 6 C5 9, 8 11, 12 12 C13 9, 16 9, 18 11 Z" fill="#9c934c"></path>
+          </svg>
+        </div>
+      </section>
+
+      <!-- 2. つながり (Connections) -->
+      <section id="tab-links" class="tab-panel">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5" stroke-linecap="round"></path>
+          </svg>
+          <input id="topic-search" class="search-input" type="search" placeholder="中心語を選ぶ" oninput="renderTopicChips()">
+        </div>
+
+        <div class="hop-bar">
+          <button id="btn-hop-back" class="btn-hop-back" onclick="hopBack()" disabled="">← 戻る</button>
+          <div class="sort-toggle">
+            <button id="tsort-active" class="sort-btn active" onclick="setTopicSort('active')">活性</button>
+            <button id="tsort-count" class="sort-btn" onclick="setTopicSort('count')">件数</button>
+            <button id="tsort-name" class="sort-btn" onclick="setTopicSort('name')">名前</button>
+          </div>
+        </div>
+
+        <div id="topic-chips" class="topic-chips-scroll"></div>
+
+        <div id="graph-stage" class="graph-stage">
+          <svg id="graph-svg" class="graph-svg" viewBox="0 0 360 310" preserveAspectRatio="none"></svg>
+          <div id="graph-nodes"></div>
+          <!-- グラフの隅を歩く小さなアリ（低めに長く掲げた葉片） -->
+          <div class="ant-graph-walker" aria-hidden="true">
+            <svg width="42" height="22" viewBox="0 0 54 30" fill="none">
+              <path d="M22.2 21.8 C27.2 14.8, 36.2 9.4, 48.2 10.6 C43.4 15.2, 37.8 18.2, 30.8 19.8 C27.8 17.8, 25.0 18.8, 22.9 22.4 Z" fill="#4f834a"></path>
+              <path d="M23.6 21.2 C30.0 16.4, 37.6 13.4, 45.4 11.8" stroke="#75aa6e" stroke-width="0.8" stroke-linecap="round"></path>
+              <path d="M17.0 24.2 L14.8 22.2 L11.4 28.3 M19.2 24.0 L20.6 26.2 L21.6 28.3" stroke="#a97564" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round"></path>
+              <path d="M17.2 24.2 L14.2 21.6 L9.2 28.5 M18.4 24.3 L17.4 26.2 L16.0 28.5 M19.6 23.8 L21.4 25.8 L23.0 28.5" stroke="#7a3e2d" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round"></path>
+              <path d="M22.4 21.4 L23.8 19.8 L24.8 20.4 M22.0 21.2 L23.0 19.6" stroke="#7a3e2d" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"></path>
+              <ellipse cx="13.5" cy="23.2" rx="2.4" ry="1.65" transform="rotate(-18 13.5 23.2)" fill="#7a3e2d"></ellipse>
+              <path d="M15.7 23.8 L16.8 24.0" stroke="#7a3e2d" stroke-width="1.0" stroke-linecap="round"></path>
+              <ellipse cx="18.4" cy="23.6" rx="1.8" ry="1.0" transform="rotate(-12 18.4 23.6)" fill="#7a3e2d"></ellipse>
+              <ellipse cx="21.4" cy="22.2" rx="1.45" ry="1.2" transform="rotate(-25 21.4 22.2)" fill="#7a3e2d"></ellipse>
+            </svg>
+          </div>
+          <div class="graph-legend">
+            <span class="legend-item"><span class="legend-line"></span>共起</span>
+            <span class="legend-item"><span class="legend-line dashed"></span>仮通路</span>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <span id="center-records-title" class="section-title">中心語の記録</span>
+        </div>
+        <div id="center-records-list" class="card-list"></div>
+
+        <!-- 階層4（つながり・熟成層）：琥珀・枯葉色に変色した落ち葉 -->
+        <div class="page-floor" aria-hidden="true">
+          <svg width="22" height="15" viewBox="0 0 22 15" fill="none">
+            <path d="M2 11 C6 4, 14 2, 20 6 C17 9, 15 12, 11 13 C10 9.5, 5.5 9.5, 2 11 Z" fill="#b08446"></path>
+          </svg>
+          <svg width="18" height="13" viewBox="0 0 18 13" fill="none">
+            <path d="M16 10 C12 3, 6 2, 2 6 C5 8.5, 8 10.5, 11 11.2 C12 8.5, 14.5 8.5, 16 10 Z" fill="#9a6c3c"></path>
+          </svg>
+          <svg width="15" height="11" viewBox="0 0 15 11" fill="none">
+            <path d="M2 8.5 C5 3, 10 2, 13.5 5 C11.5 7.5, 9.5 9, 7 9.5 C6.5 7, 4 7, 2 8.5 Z" fill="#825a34"></path>
+          </svg>
+        </div>
+      </section>
+
+      <!-- 3. 紙面 (Pages) -->
+      <section id="tab-pages" class="tab-panel">
+        <div class="section-head" style="margin-top:0;">
+          <span id="pages-count" class="section-title">紙面 0</span>
+          <!-- 扇型・丸みのある葉片を咥える小さなアリ -->
+          <svg width="38" height="22" viewBox="0 0 48 30" fill="none" aria-hidden="true">
+            <path d="M22.2 21.6 C17.8 13.8, 21.0 5.4, 30.4 4.0 C37.2 7.2, 39.8 13.8, 38.2 20.0 C33.0 16.4, 26.8 17.0, 22.9 22.2 Z" fill="#357a43"></path>
+            <path d="M24.0 19.8 C26.4 14.2, 28.6 9.6, 30.4 6.2" stroke="#5da36a" stroke-width="0.8" stroke-linecap="round"></path>
+            <path d="M17.0 24.2 L14.8 22.2 L11.4 28.3 M19.2 24.0 L20.6 26.2 L21.6 28.3" stroke="#a97564" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M17.2 24.2 L14.2 21.6 L9.2 28.5 M18.4 24.3 L17.4 26.2 L16.0 28.5 M19.6 23.8 L21.4 25.8 L23.0 28.5" stroke="#7a3e2d" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M22.4 21.4 L23.8 19.8 L24.8 20.4 M22.0 21.2 L23.0 19.6" stroke="#7a3e2d" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"></path>
+            <ellipse cx="13.5" cy="23.2" rx="2.4" ry="1.65" transform="rotate(-18 13.5 23.2)" fill="#7a3e2d"></ellipse>
+            <path d="M15.7 23.8 L16.8 24.0" stroke="#7a3e2d" stroke-width="1.0" stroke-linecap="round"></path>
+            <ellipse cx="18.4" cy="23.6" rx="1.8" ry="1.0" transform="rotate(-12 18.4 23.6)" fill="#7a3e2d"></ellipse>
+            <ellipse cx="21.4" cy="22.2" rx="1.45" ry="1.2" transform="rotate(-25 21.4 22.2)" fill="#7a3e2d"></ellipse>
+          </svg>
+        </div>
+        <div id="pages-grid" class="pages-grid"></div>
+
+        <!-- 階層2（紙面・運搬層）：少し落ち着いた深緑の落ち葉 -->
+        <div class="page-floor" aria-hidden="true">
+          <svg width="24" height="16" viewBox="0 0 24 16" fill="none">
+            <path d="M2 12 C6 4, 15 2, 22 5 C19 9, 17 12, 13 14 C11 10, 6 10, 2 12 Z" fill="#4b7f48"></path>
+          </svg>
+          <svg width="19" height="13" viewBox="0 0 19 13" fill="none">
+            <path d="M17 10.5 C12.5 3, 6 2, 2 6 C5 8.8, 8 10.5, 11.5 11.5 C12.5 8.8, 15 8.8, 17 10.5 Z" fill="#638748"></path>
+          </svg>
+        </div>
+      </section>
+
+      <!-- 4. 搬入 (Intake & Backup) -->
+      <section id="tab-intake" class="tab-panel">
+        <!-- 入口で新しい葉を運ぶ隊列アリ（左向き・小さくさりげなく） -->
+        <div class="ant-spot ant-spot-left" aria-hidden="true">
+          <svg width="82" height="22" viewBox="0 0 106 30" fill="none">
+            <!-- 先頭のアリ（左向き・帆型葉片） -->
+            <g transform="translate(46, 0) scale(-1, 1)">
+              <path d="M22.2 21.8 C22.8 11.5, 29.2 4.2, 37.8 3.0 C41.4 8.6, 41.2 14.8, 38.2 19.2 C33.0 15.0, 26.2 16.0, 22.9 22.4 Z" fill="#2f8545"></path>
+              <path d="M17.0 24.2 L14.8 22.2 L11.4 28.3 M19.2 24.0 L20.6 26.2 L21.6 28.3" stroke="#a97564" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round"></path>
+              <path d="M17.2 24.2 L14.2 21.6 L9.2 28.5 M18.4 24.3 L17.4 26.2 L16.0 28.5 M19.6 23.8 L21.4 25.8 L23.0 28.5" stroke="#7a3e2d" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round"></path>
+              <path d="M22.4 21.4 L23.8 19.8 L24.8 20.4" stroke="#7a3e2d" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"></path>
+              <ellipse cx="13.5" cy="23.2" rx="2.4" ry="1.65" transform="rotate(-18 13.5 23.2)" fill="#7a3e2d"></ellipse>
+              <path d="M15.7 23.8 L16.8 24.0" stroke="#7a3e2d" stroke-width="1.0" stroke-linecap="round"></path>
+              <ellipse cx="18.4" cy="23.6" rx="1.8" ry="1.0" transform="rotate(-12 18.4 23.6)" fill="#7a3e2d"></ellipse>
+              <ellipse cx="21.4" cy="22.2" rx="1.45" ry="1.2" transform="rotate(-25 21.4 22.2)" fill="#7a3e2d"></ellipse>
+            </g>
+            <!-- 後ろのアリ（左向き・低めの葉片・歩幅を少しずらす） -->
+            <g transform="translate(102, 0) scale(-1, 1)">
+              <path d="M22.2 21.8 C27.2 14.8, 36.2 9.4, 48.2 10.6 C43.4 15.2, 37.8 18.2, 30.8 19.8 C27.8 17.8, 25.0 18.8, 22.9 22.4 Z" fill="#3a944f"></path>
+              <path d="M17.0 24.2 L15.2 22.4 L12.2 28.3 M19.2 24.0 L20.4 26.0 L21.0 28.3" stroke="#a97564" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round"></path>
+              <path d="M17.2 24.2 L14.6 21.8 L10.2 28.5 M18.4 24.3 L17.8 26.2 L16.8 28.5 M19.6 23.8 L21.8 25.6 L23.6 28.5" stroke="#7a3e2d" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round"></path>
+              <path d="M22.4 21.4 L23.8 19.8 L24.8 20.4" stroke="#7a3e2d" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"></path>
+              <ellipse cx="13.5" cy="23.2" rx="2.4" ry="1.65" transform="rotate(-18 13.5 23.2)" fill="#7a3e2d"></ellipse>
+              <path d="M15.7 23.8 L16.8 24.0" stroke="#7a3e2d" stroke-width="1.0" stroke-linecap="round"></path>
+              <ellipse cx="18.4" cy="23.6" rx="1.8" ry="1.0" transform="rotate(-12 18.4 23.6)" fill="#7a3e2d"></ellipse>
+              <ellipse cx="21.4" cy="22.2" rx="1.45" ry="1.2" transform="rotate(-25 21.4 22.2)" fill="#7a3e2d"></ellipse>
+            </g>
+          </svg>
+        </div>
+        <!-- ZIP / data.json -->
+        <div class="intake-block">
+          <h2 class="intake-block-title">ZIP / data.json 搬入</h2>
+          <label id="zip-drop-zone" class="drop-zone" for="zip-file-input">
+            <div class="drop-zone-main">ファイルを選択またはドロップ</div>
+            <div class="drop-zone-sub">Hakiria_..._export.zip / data.json</div>
+          </label>
+          <input id="zip-file-input" type="file" accept=".zip,.json" style="display:none;" onchange="handleArchiveUpload(event)">
+          <div id="zip-status" class="intake-status"></div>
+        </div>
+
+        <!-- 手書き写真・メモ -->
+        <div class="intake-block">
+          <h2 class="intake-block-title">手書き写真・メモ追加</h2>
+          <div id="photo-preview-box" class="photo-preview-box">
+            <img id="photo-preview-img" alt="">
+            <button type="button" class="btn-clear-img" onclick="clearPhotoInput()">取消</button>
+          </div>
+          <label class="drop-zone" for="note-photo-input" style="padding:14px; margin-bottom:10px;">
+            <div class="drop-zone-main" style="font-size:12px;">写真を選択（任意）</div>
+          </label>
+          <input id="note-photo-input" type="file" accept="image/*" style="display:none;" onchange="handlePhotoSelect(event)">
+          <input id="note-title-input" class="field-input" type="text" placeholder="見出し（空欄なら自動）">
+          <textarea id="note-memo-input" class="field-textarea" rows="3" placeholder="メモ（任意）" style="margin-bottom:8px;"></textarea>
+          <input id="note-tags-input" class="field-input" type="text" placeholder="話題タグ（カンマ区切り・任意）">
+          <button id="btn-add-note" class="btn-primary" onclick="submitNoteIntake()">追加</button>
+        </div>
+
+        <!-- JSON配列追記 -->
+        <div class="intake-block">
+          <h2 class="intake-block-title">JSON配列追記</h2>
+          <textarea id="json-array-input" class="field-textarea" rows="3" style="font-family:var(--font-mono); font-size:11.5px;" placeholder="[{&quot;title&quot;:&quot;&quot;,&quot;body&quot;:&quot;&quot;,&quot;topics&quot;:[]}]"></textarea>
+          <button class="btn-outline" style="width:100%; margin-top:8px;" onclick="submitJsonArray()">追記</button>
+        </div>
+
+        <!-- Gemini API 設定（端末内保存） -->
+        <div class="intake-block">
+          <h2 class="intake-block-title">Gemini API（端末内保存）</h2>
+          <label class="field-label" for="api-key-input">APIキー（未設定時はローカル代謝・手動追加のみ稼働）</label>
+          <input id="api-key-input" class="field-input" type="password" placeholder="AIza...">
+          <label class="field-label" for="api-model-select">モデル</label>
+          <select id="api-model-select" class="field-select">
+            <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+          </select>
+          <button class="btn-outline" style="width:100%;" onclick="saveApiSettings()">設定を保存</button>
+          <div id="api-status" class="intake-status"></div>
+        </div>
+
+        <!-- バックアップ・初期化 -->
+        <div class="intake-block" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button class="btn-outline" onclick="exportBackupJson()">JSONバックアップ</button>
+            <button id="btn-export-pwa" class="btn-outline" onclick="exportPwaZip()">PWA一式ZIP書き出し</button>
+          </div>
+          <button class="btn-danger-text" onclick="openResetConfirm()">初期化</button>
+        </div>
+
+        <!-- 階層1（搬入・採集層）：切りたての鮮やかな緑の落ち葉 -->
+        <div class="page-floor" aria-hidden="true">
+          <svg width="24" height="16" viewBox="0 0 24 16" fill="none">
+            <path d="M2 12 C6 4, 15 2, 22 5 C19 9, 17 12, 13 14 C11 10, 6 10, 2 12 Z" fill="#2f8545"></path>
+          </svg>
+        </div>
+      </section>
+    </main>
+
+    <!-- ボトムナビ -->
+    <nav class="bottom-nav">
+      <div class="bottom-nav-inner">
+        <button class="nav-btn active" data-tab="nest" onclick="switchTab('nest')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 10.5L12 4l8 6.5V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-9.5z"></path></svg>
+          <span>巣</span>
+        </button>
+        <button class="nav-btn" data-tab="links" onclick="switchTab('links')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"></circle><circle cx="5" cy="7" r="2"></circle><circle cx="19" cy="7" r="2"></circle><circle cx="5" cy="17" r="2"></circle><circle cx="19" cy="17" r="2"></circle><path d="M9.5 10.5L6.8 8.3M14.5 10.5l2.7-2.2M9.5 13.5l-2.7 2.2M14.5 13.5l2.7 2.2"></path></svg>
+          <span>つながり</span>
+        </button>
+        <button class="nav-btn" data-tab="pages" onclick="switchTab('pages')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="1.5"></rect><rect x="13" y="4" width="7" height="7" rx="1.5"></rect><rect x="4" y="13" width="7" height="7" rx="1.5"></rect><rect x="13" y="13" width="7" height="7" rx="1.5"></rect></svg>
+          <span>紙面</span>
+        </button>
+        <button class="nav-btn" data-tab="intake" onclick="switchTab('intake')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4v11m0 0l-4-4m4 4l4-4M4 18h16" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          <span>搬入</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- 記録詳細モーダル -->
+  <div id="record-modal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'record-modal')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div id="rm-title" class="modal-head-title"></div>
+        <div class="modal-actions">
+          <button id="rm-edit-btn" class="btn-icon-sm" onclick="toggleRecordEditMode()">編集</button>
+          <button id="rm-pin-btn" class="btn-icon-sm" onclick="toggleCurrentPin()">標本</button>
+          <button class="btn-icon-sm" onclick="closeModal('record-modal')">閉じる</button>
+        </div>
+      </div>
+      <div id="rm-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 紙面ビューアモーダル -->
+  <div id="page-modal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'page-modal')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div id="pm-title" class="modal-head-title"></div>
+        <div class="modal-actions">
+          <button class="btn-icon-sm" onclick="closeModal('page-modal')">閉じる</button>
+        </div>
+      </div>
+      <div id="pm-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 初期化確認モーダル -->
+  <div id="reset-modal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'reset-modal')">
+    <div class="modal-sheet" style="max-width:360px;">
+      <div class="modal-head">
+        <div class="modal-head-title">初期化</div>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0 0 14px; font-size:12.5px; color:var(--ink-muted);">保存された記録・画像・フェロモン状態を初期サンプルに戻します。</p>
+        <div style="display:flex; gap:8px; justify-content:flex-end;">
+          <button class="btn-outline" onclick="closeModal('reset-modal')">取消</button>
+          <button class="btn-primary" style="width:auto; margin-top:0; padding:8px 16px;" onclick="executeReset()">実行</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // =========================================================================
+    const SAMPLE_DATA = {format:"hakiria-external-1",sources:[],cards:[],links:[],excerpts:[],pins:[]};
+
+    // =========================================================================
+    // 2. ストレージ層（IndexedDB + インメモリ・フォールバック）
+    // =========================================================================
+    const DB_NAME = 'hakiria_standalone_v2';
+    const DB_VERSION = 1;
+    let idb = null;
+    let useMemoryOnly = false;
+    const memKV = new Map();
+    const memImages = new Map();
+    const blobUrlMap = new Map();
+
+    function openDB() {
+      if (useMemoryOnly) return Promise.resolve(null);
+      if (idb) return Promise.resolve(idb);
+      return new Promise((resolve) => {
+        try {
+          if (typeof indexedDB === 'undefined') {
+            useMemoryOnly = true;
+            resolve(null);
+            return;
+          }
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+            if (!db.objectStoreNames.contains('images')) db.createObjectStore('images');
+          };
+          req.onsuccess = (e) => {
+            idb = e.target.result;
+            resolve(idb);
+          };
+          req.onerror = () => {
+            useMemoryOnly = true;
+            resolve(null);
+          };
+        } catch (err) {
+          useMemoryOnly = true;
+          resolve(null);
+        }
+      });
+    }
+
+    async function storePut(storeName, key, val) {
+      if (storeName === 'kv') memKV.set(key, val);
+      else memImages.set(key, val);
+      try {
+        const db = await openDB();
+        if (!db) return;
+        await new Promise((resolve) => {
+          const tx = db.transaction(storeName, 'readwrite');
+          tx.objectStore(storeName).put(val, key);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+      } catch (e) {}
+    }
+
+    async function storeGet(storeName, key) {
+      try {
+        const db = await openDB();
+        if (db) {
+          const val = await new Promise((resolve) => {
+            const tx = db.transaction(storeName, 'readonly');
+            const req = tx.objectStore(storeName).get(key);
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve(undefined);
+          });
+          if (val !== undefined) return val;
+        }
+      } catch (e) {}
+      return storeName === 'kv' ? memKV.get(key) : memImages.get(key);
+    }
+
+    async function storeGetAllImages() {
+      const list = [];
+      try {
+        const db = await openDB();
+        if (db) {
+          await new Promise((resolve) => {
+            const tx = db.transaction('images', 'readonly');
+            const req = tx.objectStore('images').openCursor();
+            req.onsuccess = (e) => {
+              const cur = e.target.result;
+              if (cur) {
+                list.push({ key: cur.key, blob: cur.value });
+                cur.continue();
+              } else {
+                resolve();
+              }
+            };
+            req.onerror = () => resolve();
+          });
+          if (list.length > 0) return list;
+        }
+      } catch (e) {}
+      memImages.forEach((blob, key) => list.push({ key, blob }));
+      return list;
+    }
+
+    async function storeClear(storeName) {
+      if (storeName === 'kv') memKV.clear();
+      else memImages.clear();
+      try {
+        const db = await openDB();
+        if (!db) return;
+        await new Promise((resolve) => {
+          const tx = db.transaction(storeName, 'readwrite');
+          tx.objectStore(storeName).clear();
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 3. ネイティブJS ZIPリーダー（Stored: 0 / Deflate: 8 対応・外部ライブラリ不要）
+    // =========================================================================
+    async function extractZipEntries(arrayBuffer) {
+      const bytes = new Uint8Array(arrayBuffer);
+      const view = new DataView(arrayBuffer);
+
+      // End of Central Directory (0x06054b50) を末尾から探索
+      let eocdOffset = -1;
+      const minOffset = Math.max(0, bytes.length - 65557);
+      for (let i = bytes.length - 22; i >= minOffset; i--) {
+        if (view.getUint32(i, true) === 0x06054b50) {
+          eocdOffset = i;
+          break;
+        }
+      }
+      if (eocdOffset === -1) throw new Error('ZIP構造を認識できません');
+
+      const totalEntries = view.getUint16(eocdOffset + 10, true);
+      const cdOffset = view.getUint32(eocdOffset + 16, true);
+      const decoder = new TextDecoder('utf-8');
+
+      const entries = [];
+      let ptr = cdOffset;
+      for (let i = 0; i < totalEntries; i++) {
+        if (view.getUint32(ptr, true) !== 0x02014b50) break;
+        const method = view.getUint16(ptr + 10, true);
+        const compSize = view.getUint32(ptr + 20, true);
+        const nameLen = view.getUint16(ptr + 28, true);
+        const extraLen = view.getUint16(ptr + 30, true);
+        const commentLen = view.getUint16(ptr + 32, true);
+        const localHeaderOffset = view.getUint32(ptr + 42, true);
+        const name = decoder.decode(bytes.subarray(ptr + 46, ptr + 46 + nameLen));
+        ptr += 46 + nameLen + extraLen + commentLen;
+
+        if (name.endsWith('/')) continue;
+
+        const lhNameLen = view.getUint16(localHeaderOffset + 26, true);
+        const lhExtraLen = view.getUint16(localHeaderOffset + 28, true);
+        const dataStart = localHeaderOffset + 30 + lhNameLen + lhExtraLen;
+        const compData = bytes.subarray(dataStart, dataStart + compSize);
+
+        entries.push({ name, method, compData });
+      }
+      return entries;
+    }
+
+    async function decompressEntry(entry) {
+      if (entry.method === 0) {
+        return entry.compData;
+      }
+      if (entry.method === 8) {
+        if (typeof DecompressionStream === 'undefined') {
+          throw new Error('このブラウザはDeflate展開に未対応です');
+        }
+        const ds = new DecompressionStream('deflate-raw');
+        const writer = ds.writable.getWriter();
+        writer.write(entry.compData);
+        writer.close();
+        const resp = new Response(ds.readable);
+        const buf = await resp.arrayBuffer();
+        return new Uint8Array(buf);
+      }
+      throw new Error(`未対応の圧縮方式: ${entry.method}`);
+    }
+
+    // =========================================================================
+    // 4. 状態とフェロモン・アルゴリズム
+    // =========================================================================
+    const DECAY_RATE = 0.88;
+
+    let state = {
+      cycle: 0,
+      lastAddedTunnels: 0,
+      lastMetabolismDate: '',
+      apiKey: '',
+      apiModel: 'gemini-2.5-flash',
+      sources: [],
+      cards: [],
+      links: [],
+      excerpts: [],
+      pins: [],
+      wordEdges: {},   // key: "a|||b" => { a, b, type: 'cooccur'|'ai', pheromone }
+      aiTunnels: [],   // { fromCardId, toCardId, topicA, topicB, pheromone }
+      cardBoost: {},
+      centerWord: '言語哲学',
+      nestSort: 'active',
+      topicSort: 'active'
+    };
+
+    let activeModalCardId = null;
+    let isEditingRecord = false;
+    let deleteArmed = false;
+    let hopHistory = [];
+    let photoRotation = 0;
+    let photoZoomed = false;
+    let pendingPhotoBlob = null;
+    let pendingPhotoBase64 = null;
+    let pendingPhotoMime = null;
+    let initialCleanHtml = '';
+
+    function getTodayString() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function edgeKey(a, b) {
+      return a < b ? `${a}|||${b}` : `${b}|||${a}`;
+    }
+
+    function addCooccurrence(tags, weight = 1.6) {
+      const uniq = [...new Set((tags || []).map(t => String(t).trim()).filter(Boolean))];
+      for (let i = 0; i < uniq.length; i++) {
+        for (let j = i + 1; j < uniq.length; j++) {
+          const k = edgeKey(uniq[i], uniq[j]);
+          if (!state.wordEdges[k]) {
+            state.wordEdges[k] = { a: uniq[i], b: uniq[j], type: 'cooccur', pheromone: weight };
+          } else {
+            state.wordEdges[k].pheromone += weight;
+            state.wordEdges[k].type = 'cooccur';
+          }
+        }
+      }
+    }
+
+    function rebuildEdgesFromCards() {
+      state.wordEdges = {};
+      state.cards.forEach(c => addCooccurrence(c.tags, 1.5));
+      (state.aiTunnels || []).forEach(t => {
+        if (t.topicA && t.topicB && t.topicA !== t.topicB) {
+          const k = edgeKey(t.topicA, t.topicB);
+          if (!state.wordEdges[k]) {
+            state.wordEdges[k] = { a: t.topicA, b: t.topicB, type: 'ai', pheromone: t.pheromone || 2.2 };
+          }
+        }
+      });
+    }
+
+    function getWordScores() {
+      const scoreMap = new Map();
+      state.cards.forEach(c => {
+        (c.tags || []).forEach(t => {
+          scoreMap.set(t, (scoreMap.get(t) || 0) + 1);
+        });
+      });
+      Object.values(state.wordEdges).forEach(e => {
+        scoreMap.set(e.a, (scoreMap.get(e.a) || 0) + e.pheromone * 0.6);
+        scoreMap.set(e.b, (scoreMap.get(e.b) || 0) + e.pheromone * 0.6);
+      });
+      return [...scoreMap.entries()]
+        .map(([word, score]) => ({ word, score }))
+        .sort((x, y) => y.score - x.score);
+    }
+
+    function getCardActivityScore(card, idx) {
+      let s = state.cardBoost[card.id] || 0;
+      const tags = card.tags || [];
+      for (let i = 0; i < tags.length; i++) {
+        for (let j = i + 1; j < tags.length; j++) {
+          const e = state.wordEdges[edgeKey(tags[i], tags[j])];
+          if (e) s += e.pheromone * 0.25;
+        }
+      }
+      // 仮通路が接続されているカードは浮上
+      state.aiTunnels.forEach(t => {
+        if (t.fromCardId === card.id || t.toCardId === card.id) {
+          s += (t.pheromone || 1.5) * 1.1;
+        }
+      });
+      // 新しさの微小バイアス
+      s += Math.max(0, (state.cards.length - idx) * 0.01);
+      return s;
+    }
+
+    async function initDataset(dataset, preserveState = false) {
+      if (preserveState && dataset.wordEdges) {
+        state.cycle = dataset.cycle || 0;
+        state.lastAddedTunnels = dataset.lastAddedTunnels || 0;
+        state.lastMetabolismDate = dataset.lastMetabolismDate || getTodayString();
+        state.sources = dataset.sources || [];
+        state.cards = dataset.cards || [];
+        state.links = dataset.links || [];
+        state.excerpts = dataset.excerpts || [];
+        state.pins = dataset.pins || [];
+        state.wordEdges = dataset.wordEdges || {};
+        state.aiTunnels = dataset.aiTunnels || [];
+        state.cardBoost = dataset.cardBoost || {};
+      } else {
+        state.cycle = 0;
+        state.lastAddedTunnels = 0;
+        state.lastMetabolismDate = getTodayString();
+        state.sources = dataset.sources || [];
+        state.cards = dataset.cards || [];
+        state.links = dataset.links || [];
+        state.excerpts = dataset.excerpts || [];
+        state.pins = dataset.pins || [];
+        state.aiTunnels = [];
+        state.cardBoost = {};
+        rebuildEdgesFromCards();
+      }
+      const words = getWordScores();
+      state.centerWord = words.some(w => w.word === '言語哲学') ? '言語哲学' : (words[0]?.word || '');
+      await saveState();
+    }
+
+    async function loadState() {
+      const imgs = await storeGetAllImages();
+      blobUrlMap.forEach(u => URL.revokeObjectURL(u));
+      blobUrlMap.clear();
+      imgs.forEach(({ key, blob }) => {
+        const u = URL.createObjectURL(blob);
+        blobUrlMap.set(key, u);
+        const base = String(key).split('/').pop();
+        if (base) blobUrlMap.set(base, u);
+      });
+
+      const saved = await storeGet('kv', 'state');
+      if (saved && Array.isArray(saved.cards) && saved.cards.length > 0) {
+        state = {
+          cycle: saved.cycle || 0,
+          lastAddedTunnels: saved.lastAddedTunnels || 0,
+          lastMetabolismDate: saved.lastMetabolismDate || getTodayString(),
+          apiKey: saved.apiKey || '',
+          apiModel: saved.apiModel || 'gemini-2.5-flash',
+          sources: saved.sources || [],
+          cards: saved.cards || [],
+          links: saved.links || [],
+          excerpts: saved.excerpts || [],
+          pins: saved.pins || [],
+          wordEdges: saved.wordEdges || {},
+          aiTunnels: saved.aiTunnels || [],
+          cardBoost: saved.cardBoost || {},
+          centerWord: saved.centerWord || '',
+          nestSort: saved.nestSort || 'active',
+          topicSort: saved.topicSort || 'active'
+        };
+        if (Object.keys(state.wordEdges).length === 0) rebuildEdgesFromCards();
+        if (!state.centerWord) state.centerWord = getWordScores()[0]?.word || '';
+        return;
+      }
+      await initDataset(SAMPLE_DATA);
+    }
+
+    async function saveState() {
+      await storePut('kv', 'state', state);
+    }
+
+    function resolveImageUrl(path) {
+      if (!path) return null;
+      if (blobUrlMap.has(path)) return blobUrlMap.get(path);
+      const base = String(path).split('/').pop();
+      if (base && blobUrlMap.has(base)) return blobUrlMap.get(base);
+      return null;
+    }
+
+    function getSourceById(sourceId) {
+      return state.sources.find(s => s.id === sourceId) || null;
+    }
+
+    // =========================================================================
+    // 5. Gemini API 呼び出し（指数バックオフ・無言JSON限定）
+    // =========================================================================
+    async function callGeminiJSON(payload, retries = 2) {
+      const key = (state.apiKey || '').trim();
+      if (!key) throw new Error('APIキー未設定');
+      const model = state.apiModel || 'gemini-2.5-flash';
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+      let delay = 800;
+      for (let attempt = 0; attempt <= retries; attempt++) {
+        try {
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) throw new Error('Empty response');
+          return JSON.parse(text);
+        } catch (err) {
+          if (attempt === retries) throw err;
+          await new Promise(r => setTimeout(r, delay));
+          delay *= 2;
+        }
+      }
+    }
+
+    async function saveApiSettings() {
+      state.apiKey = (document.getElementById('api-key-input').value || '').trim();
+      state.apiModel = document.getElementById('api-model-select').value || 'gemini-2.5-flash';
+      await saveState();
+      syncApiSettingsUI();
+      showToast(state.apiKey ? 'API設定を保存しました' : 'ローカルモードで保存しました');
+    }
+
+    function syncApiSettingsUI() {
+      const keyEl = document.getElementById('api-key-input');
+      const modelEl = document.getElementById('api-model-select');
+      const statusEl = document.getElementById('api-status');
+      if (keyEl) keyEl.value = state.apiKey || '';
+      if (modelEl) modelEl.value = state.apiModel || 'gemini-2.5-flash';
+      if (statusEl) {
+        statusEl.textContent = state.apiKey ? `有効 (${state.apiModel})` : '未設定（ローカル代謝のみ）';
+      }
+    }
+
+    // =========================================================================
+    // 6. 自律代謝（フェロモン揮発 ×0.88 + 離れた2記録の仮通路掘削）
+    // =========================================================================
+    async function triggerMetabolism(silent = false) {
+      if (state.cards.length < 2) return;
+      const btn = document.getElementById('btn-metabolism');
+      btn.disabled = true;
+
+      try {
+        // 1) フェロモン揮発
+        Object.values(state.wordEdges).forEach(e => {
+          e.pheromone = Math.max(0.15, Number((e.pheromone * DECAY_RATE).toFixed(4)));
+        });
+        state.aiTunnels.forEach(t => {
+          t.pheromone = Math.max(0.15, Number(((t.pheromone || 1.5) * DECAY_RATE).toFixed(4)));
+        });
+        Object.keys(state.cardBoost).forEach(id => {
+          state.cardBoost[id] = Number((state.cardBoost[id] * DECAY_RATE).toFixed(4));
+          if (state.cardBoost[id] < 0.05) delete state.cardBoost[id];
+        });
+
+        // 2) 共通タグを持たない離れた2件を抽出
+        const candidates = [];
+        for (let i = 0; i < state.cards.length; i++) {
+          for (let j = i + 1; j < state.cards.length; j++) {
+            const cA = state.cards[i];
+            const cB = state.cards[j];
+            if (!cA.tags?.length || !cB.tags?.length) continue;
+            const setA = new Set(cA.tags);
+            const overlap = cB.tags.some(t => setA.has(t));
+            if (!overlap) {
+              const exists = state.aiTunnels.some(t =>
+                (t.fromCardId === cA.id && t.toCardId === cB.id) ||
+                (t.fromCardId === cB.id && t.toCardId === cA.id)
+              );
+              if (!exists) candidates.push([cA, cB]);
+            }
+          }
+        }
+
+        let addedCount = 0;
+        if (candidates.length > 0) {
+          const [cardA, cardB] = candidates[Math.floor(Math.random() * candidates.length)];
+          let result = null;
+
+          try {
+            const prompt = `以下の2つの記録の間に構造的・概念的な接点があるか判定し、JSONのみを返せ。解説文は一切含めないこと。
+記録A: ${cardA.title} / ${cardA.text || ''} / 語: ${cardA.tags.join(', ')}
+記録B: ${cardB.title} / ${cardB.text || ''} / 語: ${cardB.tags.join(', ')}
+topicAは記録Aの語から1つ、topicBは記録Bの語から1つ選ぶこと。`;
+
+            result = await callGeminiJSON({
+              contents: [{ role: 'user', parts: [{ text: prompt }] }],
+              generationConfig: {
+                responseMimeType: 'application/json',
+                responseSchema: {
+                  type: 'OBJECT',
+                  properties: {
+                    connected: { type: 'BOOLEAN' },
+                    topicA: { type: 'STRING' },
+                    topicB: { type: 'STRING' }
+                  },
+                  required: ['connected', 'topicA', 'topicB']
+                }
+              }
+            }, 1);
+          } catch (e) {
+            // API不可時の決定的ローカル・フォールバック
+            const hash = (cardA.id.length + cardB.id.length + state.cycle) % 3;
+            result = {
+              connected: hash !== 0,
+              topicA: cardA.tags[0],
+              topicB: cardB.tags[0]
+            };
+          }
+
+          if (result && result.connected && result.topicA && result.topicB) {
+            const tA = cardA.tags.includes(result.topicA) ? result.topicA : cardA.tags[0];
+            const tB = cardB.tags.includes(result.topicB) ? result.topicB : cardB.tags[0];
+            if (tA && tB && tA !== tB) {
+              state.aiTunnels.push({
+                fromCardId: cardA.id,
+                toCardId: cardB.id,
+                topicA: tA,
+                topicB: tB,
+                pheromone: 2.6
+              });
+              const k = edgeKey(tA, tB);
+              if (!state.wordEdges[k]) {
+                state.wordEdges[k] = { a: tA, b: tB, type: 'ai', pheromone: 2.6 };
+              } else {
+                state.wordEdges[k].pheromone += 1.4;
+              }
+              state.cardBoost[cardA.id] = (state.cardBoost[cardA.id] || 0) + 1.8;
+              state.cardBoost[cardB.id] = (state.cardBoost[cardB.id] || 0) + 1.8;
+              addedCount = 1;
+            }
+          }
+        }
+
+        state.cycle += 1;
+        state.lastAddedTunnels = addedCount;
+        state.lastMetabolismDate = getTodayString();
+        await saveState();
+        renderAll();
+        if (!silent) showToast(`代謝 #${state.cycle} ｜ 仮通路 +${addedCount}`);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    // =========================================================================
+    // 7. 描画処理（巣・つながり・紙面）
+    // =========================================================================
+    function esc(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function regionLabel(r) {
+      const map = { left: '左', right: '右', upper: '上', lower: '下', whole: '全' };
+      return map[r] || '';
+    }
+
+    function renderAll() {
+      document.getElementById('status-bar').textContent =
+        `代謝 #${state.cycle} ｜ 揮発 ${DECAY_RATE} ｜ 仮通路 +${state.lastAddedTunnels} ｜ 最終 ${state.lastMetabolismDate || '—'}`;
+      syncApiSettingsUI();
+      renderNest();
+      renderTopicChips();
+      renderGraph();
+      renderPages();
+    }
+
+    function setNestSort(mode) {
+      state.nestSort = mode;
+      const activeBtn = document.getElementById('sort-active');
+      const importBtn = document.getElementById('sort-import');
+      if (activeBtn) activeBtn.classList.toggle('active', mode === 'active');
+      if (importBtn) importBtn.classList.toggle('active', mode === 'import');
+      renderNest();
+    }
+
+    function setTopicSort(mode) {
+      state.topicSort = mode;
+      ['active', 'count', 'name'].forEach(m => {
+        const btn = document.getElementById('tsort-' + m);
+        if (btn) btn.classList.toggle('active', m === mode);
+      });
+      renderTopicChips();
+    }
+
+    function renderTopicChips() {
+      const q = (document.getElementById('topic-search').value || '').trim().toLowerCase();
+      const countMap = new Map();
+      state.cards.forEach(c => (c.tags || []).forEach(t => countMap.set(t, (countMap.get(t) || 0) + 1)));
+
+      let words = getWordScores().map(w => ({ ...w, count: countMap.get(w.word) || 0 }));
+      if (q) words = words.filter(w => w.word.toLowerCase().includes(q));
+
+      if (state.topicSort === 'count') {
+        words.sort((a, b) => b.count - a.count || b.score - a.score);
+      } else if (state.topicSort === 'name') {
+        words.sort((a, b) => a.word.localeCompare(b.word, 'ja'));
+      }
+
+      const container = document.getElementById('topic-chips');
+      container.innerHTML = words.slice(0, 40).map(w => `
+        <button class="quick-chip ${w.word === state.centerWord ? 'active' : ''}" onclick="hopToWord('${esc(w.word)}')">
+          ${esc(w.word)} <span style="opacity:0.6; font-size:10px;">${w.count}</span>
+        </button>
+      `).join('');
+
+      const backBtn = document.getElementById('btn-hop-back');
+      if (backBtn) backBtn.disabled = hopHistory.length === 0;
+    }
+
+    function renderCardHtml(card) {
+      const src = getSourceById(card.sourceId);
+      const imgUrl = src ? resolveImageUrl(src.image) : null;
+      const metaParts = [];
+      if (src?.label) metaParts.push(src.label);
+      const rl = regionLabel(card.region);
+      if (rl) metaParts.push(rl);
+      if (card.date) metaParts.push(card.date);
+
+      const hasTunnel = state.aiTunnels.some(t => t.fromCardId === card.id || t.toCardId === card.id);
+      const tagsHtml = (card.tags || []).slice(0, 6).map(t => `<span class="tag-chip">${esc(t)}</span>`).join('');
+
+      return `
+        <article class="record-card" onclick="openRecordModal('${esc(card.id)}')">
+          <div class="record-card-body">
+            <div class="record-meta">
+              ${metaParts.length ? `<span>${esc(metaParts.join(' ・ '))}</span>` : ''}
+              ${hasTunnel ? `<span class="badge badge-amber">仮通路</span>` : ''}
+            </div>
+            <h3 class="record-title">${esc(card.title || '無題')}</h3>
+            ${card.text ? `<p class="record-snippet">${esc(card.text)}</p>` : ''}
+            <div class="tag-row">${tagsHtml}</div>
+          </div>
+          ${imgUrl ? `<img class="record-thumb" src="${imgUrl}" alt="" loading="lazy">` : ''}
+        </article>
+      `;
+    }
+
+    function renderNest() {
+      const q = (document.getElementById('nest-search').value || '').trim().toLowerCase();
+      const filtered = state.cards.filter(c => {
+        if (!q) return true;
+        return (c.title || '').toLowerCase().includes(q) ||
+               (c.text || '').toLowerCase().includes(q) ||
+               (c.tags || []).some(t => t.toLowerCase().includes(q));
+      });
+
+      // 標本（ピン留め）
+      const pinnedCards = filtered.filter(c => state.pins.includes(c.id));
+      const pinsSec = document.getElementById('pins-section');
+      if (pinnedCards.length > 0) {
+        pinsSec.style.display = 'block';
+        document.getElementById('pins-list').innerHTML = pinnedCards.map(renderCardHtml).join('');
+      } else {
+        pinsSec.style.display = 'none';
+      }
+
+      // 並び替え
+      let sorted = [...filtered];
+      if (state.nestSort === 'active') {
+        sorted.sort((a, b) => getCardActivityScore(b, state.cards.indexOf(b)) - getCardActivityScore(a, state.cards.indexOf(a)));
+      }
+
+      document.getElementById('nest-count').textContent = `記録 ${sorted.length}`;
+      const listEl = document.getElementById('nest-list');
+      if (sorted.length === 0) {
+        listEl.innerHTML = `<div class="empty-note">該当なし</div>`;
+      } else {
+        listEl.innerHTML = sorted.slice(0, 80).map(renderCardHtml).join('');
+      }
+    }
+
+    function renderGraph() {
+      const center = state.centerWord;
+      const svg = document.getElementById('graph-svg');
+      const nodesEl = document.getElementById('graph-nodes');
+
+      if (!center) {
+        svg.innerHTML = '';
+        nodesEl.innerHTML = `<div class="empty-note" style="padding-top:130px;">語がありません</div>`;
+        document.getElementById('center-records-list').innerHTML = '';
+        return;
+      }
+
+      // 中心語に接続するエッジをフェロモン強度順で最大6件取得
+      const neighbors = Object.values(state.wordEdges)
+        .filter(e => e.a === center || e.b === center)
+        .map(e => ({
+          word: e.a === center ? e.b : e.a,
+          type: e.type,
+          pheromone: e.pheromone
+        }))
+        .sort((x, y) => y.pheromone - x.pheromone)
+        .slice(0, 6);
+
+      // 固定6方向配置（重なり防止）
+      const positions = [
+        { x: 50, y: 16 },
+        { x: 80, y: 34 },
+        { x: 80, y: 66 },
+        { x: 50, y: 84 },
+        { x: 20, y: 66 },
+        { x: 20, y: 34 }
+      ];
+
+      let svgLines = '';
+      let nodesHtml = `<div class="graph-node center" style="left:50%; top:50%;">${esc(center)}</div>`;
+
+      neighbors.forEach((n, i) => {
+        const pos = positions[i];
+        const x1 = 180, y1 = 155;
+        const x2 = (pos.x / 100) * 360;
+        const y2 = (pos.y / 100) * 310;
+        const isAi = n.type === 'ai';
+        const stroke = isAi ? '#b87324' : '#1e4d33';
+        const dash = isAi ? 'stroke-dasharray="5 4"' : '';
+        const width = Math.min(3.2, Math.max(1.2, n.pheromone * 0.6));
+
+        svgLines += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-width="${width}" stroke-opacity="0.55" ${dash} />`;
+        nodesHtml += `
+          <button class="graph-node ${isAi ? 'sat-ai' : 'sat-cooccur'}" style="left:${pos.x}%; top:${pos.y}%;" onclick="hopToWord('${esc(n.word)}')">
+            ${esc(n.word)}
+          </button>
+        `;
+      });
+
+      svg.innerHTML = svgLines;
+      nodesEl.innerHTML = nodesHtml;
+
+      // 中心語を含む記録
+      const matching = state.cards.filter(c => (c.tags || []).includes(center));
+      document.getElementById('center-records-title').textContent = `「${center}」の記録（${matching.length}）`;
+      const listEl = document.getElementById('center-records-list');
+      listEl.innerHTML = matching.length
+        ? matching.map(renderCardHtml).join('')
+        : `<div class="empty-note">該当する記録なし</div>`;
+    }
+
+    async function hopToWord(word, pushHistory = true) {
+      if (state.centerWord && state.centerWord !== word) {
+        if (pushHistory) hopHistory.push(state.centerWord);
+        const k = edgeKey(state.centerWord, word);
+        if (state.wordEdges[k]) {
+          state.wordEdges[k].pheromone = Number((state.wordEdges[k].pheromone + 0.35).toFixed(4));
+        }
+      }
+      state.centerWord = word;
+      await saveState();
+      renderTopicChips();
+      renderGraph();
+    }
+
+    async function hopBack() {
+      if (hopHistory.length === 0) return;
+      const prev = hopHistory.pop();
+      await hopToWord(prev, false);
+    }
+
+    function renderPages() {
+      document.getElementById('pages-count').textContent = `紙面 ${state.sources.length}`;
+      const grid = document.getElementById('pages-grid');
+      if (state.sources.length === 0) {
+        grid.innerHTML = `<div class="empty-note" style="grid-column:1/-1;">紙面なし</div>`;
+        return;
+      }
+      grid.innerHTML = state.sources.map(src => {
+        const url = resolveImageUrl(src.image);
+        const count = state.cards.filter(c => c.sourceId === src.id).length;
+        return `
+          <div class="page-tile" onclick="openPageModal('${esc(src.id)}')">
+            <div class="page-tile-img-wrap">
+              ${url ? `<img src="${url}" alt="" loading="lazy">` : `<span>画像なし</span>`}
+            </div>
+            <div class="page-tile-foot">
+              <span class="page-tile-label">${esc(src.label || src.id)}</span>
+              <span class="page-tile-count">${count}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 8. 記録詳細モーダル & 紙面ビューアモーダル
+    // =========================================================================
+    async function openRecordModal(cardId) {
+      const card = state.cards.find(c => c.id === cardId);
+      if (!card) return;
+      activeModalCardId = cardId;
+      isEditingRecord = false;
+      deleteArmed = false;
+      photoRotation = 0;
+      photoZoomed = false;
+
+      // 閲覧ブースト
+      state.cardBoost[cardId] = (state.cardBoost[cardId] || 0) + 0.45;
+      addCooccurrence(card.tags, 0.15);
+      await saveState();
+
+      const editBtn = document.getElementById('rm-edit-btn');
+      if (editBtn) editBtn.textContent = '編集';
+
+      document.getElementById('rm-title').textContent = card.title || '無題';
+      const pinBtn = document.getElementById('rm-pin-btn');
+      const isPinned = state.pins.includes(cardId);
+      pinBtn.classList.toggle('pinned', isPinned);
+      pinBtn.textContent = isPinned ? '標本済' : '標本';
+
+      const src = getSourceById(card.sourceId);
+      const imgUrl = src ? resolveImageUrl(src.image) : null;
+      const meta = [card.kind, src?.label, regionLabel(card.region), card.date].filter(Boolean).join(' ・ ');
+
+      const tagsHtml = (card.tags || []).map(t =>
+        `<button class="tag-chip clickable" onclick="jumpToWordFromModal('${esc(t)}')">${esc(t)}</button>`
+      ).join('');
+
+      const photoHtml = imgUrl ? `
+        <div class="photo-viewer">
+          <div id="rm-photo-stage" class="photo-stage">
+            <img id="rm-photo-img" src="${imgUrl}" alt="">
+          </div>
+          <div class="photo-toolbar">
+            <span>${esc(src.label || '')}</span>
+            <div class="photo-toolbar-btns">
+              <button class="photo-tool-btn" onclick="rotatePhoto('rm-photo-img', -90)">左90°</button>
+              <button class="photo-tool-btn" onclick="rotatePhoto('rm-photo-img', 90)">右90°</button>
+              <button class="photo-tool-btn" onclick="toggleZoom('rm-photo-stage')">拡大</button>
+            </div>
+          </div>
+        </div>
+      ` : '';
+
+      // 抜き書き
+      const excerpts = state.excerpts.filter(ex => ex.sourceId && ex.sourceId === card.sourceId);
+      const excerptsHtml = excerpts.length ? `
+        <div class="section-head"><span class="section-title">抜き書き</span></div>
+        ${excerpts.map(ex => `<div class="excerpt-item">${esc(ex.text)}</div>`).join('')}
+      ` : '';
+
+      // メモの隣（同紙面 / 共起 / 仮通路 — 解説文なし・バッジのみ）
+      const neighborItems = [];
+      const seen = new Set([card.id]);
+
+      state.cards.forEach(other => {
+        if (seen.has(other.id)) return;
+        if (card.sourceId && other.sourceId === card.sourceId) {
+          seen.add(other.id);
+          neighborItems.push({ card: other, kind: '同紙面', cls: 'badge-forest' });
+        }
+      });
+
+      state.aiTunnels.forEach(t => {
+        const targetId = t.fromCardId === card.id ? t.toCardId : (t.toCardId === card.id ? t.fromCardId : null);
+        if (targetId && !seen.has(targetId)) {
+          const other = state.cards.find(c => c.id === targetId);
+          if (other) {
+            seen.add(other.id);
+            neighborItems.push({ card: other, kind: '仮通路', cls: 'badge-amber' });
+          }
+        }
+      });
+
+      const myTags = new Set(card.tags || []);
+      state.cards.forEach(other => {
+        if (seen.has(other.id)) return;
+        if ((other.tags || []).some(t => myTags.has(t))) {
+          seen.add(other.id);
+          neighborItems.push({ card: other, kind: '共起', cls: '' });
+        }
+      });
+
+      const neighborsHtml = neighborItems.length ? `
+        <div class="section-head"><span class="section-title">メモの隣</span></div>
+        ${neighborItems.slice(0, 8).map(n => `
+          <div class="neighbor-item" onclick="openRecordModal('${esc(n.card.id)}')">
+            <span class="neighbor-title">${esc(n.card.title)}</span>
+            <span class="badge ${n.cls}">${n.kind}</span>
+          </div>
+        `).join('')}
+      ` : '';
+
+      // 最深層（記録詳細）：熟成した枯葉色の落ち葉
+      const deepFloorHtml = `
+        <div class="modal-floor" aria-hidden="true">
+          <svg width="20" height="13" viewBox="0 0 20 13" fill="none">
+            <path d="M2 10 C5.5 3.5, 13 2, 18.5 5 C16 8, 14 10.5, 10.5 11.5 C9.2 8.5, 5.2 8.5, 2 10 Z" fill="#7c5633"/>
+          </svg>
+          <svg width="16" height="11" viewBox="0 0 16 11" fill="none">
+            <path d="M14.5 8.5 C11 2.5, 5.5 2, 2 5.2 C4.5 7.5, 7.2 9, 10 9.6 C10.8 7.4, 13 7.4, 14.5 8.5 Z" fill="#68482c"/>
+          </svg>
+        </div>
+      `;
+
+      document.getElementById('rm-body').innerHTML = `
+        <div style="font-size:11px; color:var(--ink-faint); margin-bottom:8px;">${esc(meta)}</div>
+        ${photoHtml}
+        ${card.text ? `<div class="detail-text">${esc(card.text)}</div>` : ''}
+        <div class="tag-row" style="margin-bottom:12px;">${tagsHtml}</div>
+        ${excerptsHtml}
+        ${neighborsHtml}
+        ${deepFloorHtml}
+      `;
+
+      document.getElementById('record-modal').classList.add('open');
+      renderNest();
+    }
+
+    function toggleRecordEditMode() {
+      if (!activeModalCardId) return;
+      if (isEditingRecord) {
+        openRecordModal(activeModalCardId);
+        return;
+      }
+      const card = state.cards.find(c => c.id === activeModalCardId);
+      if (!card) return;
+      isEditingRecord = true;
+      deleteArmed = false;
+      document.getElementById('rm-edit-btn').textContent = '戻る';
+      document.getElementById('rm-body').innerHTML = `
+        <label class="field-label" for="edit-title">見出し</label>
+        <input id="edit-title" class="field-input" type="text" value="${esc(card.title || '')}">
+        <label class="field-label" for="edit-text">本文</label>
+        <textarea id="edit-text" class="field-textarea" rows="6" style="margin-bottom:8px;">${esc(card.text || '')}</textarea>
+        <label class="field-label" for="edit-tags">話題タグ（カンマ区切り）</label>
+        <input id="edit-tags" class="field-input" type="text" value="${esc((card.tags || []).join(', '))}">
+        <div class="edit-actions">
+          <button id="btn-delete-rec" class="btn-danger-outline" onclick="handleDeleteRecord()">削除</button>
+          <button class="btn-primary" style="width:auto; margin-top:0; padding:8px 20px;" onclick="saveRecordEdit()">保存</button>
+        </div>
+      `;
+    }
+
+    async function saveRecordEdit() {
+      const card = state.cards.find(c => c.id === activeModalCardId);
+      if (!card) return;
+      const newTitle = document.getElementById('edit-title').value.trim();
+      const newText = document.getElementById('edit-text').value.trim();
+      const newTags = document.getElementById('edit-tags').value
+        .split(/[,、\n]+/)
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      card.title = newTitle || '無題';
+      card.text = newText;
+      card.tags = [...new Set(newTags)];
+
+      rebuildEdgesFromCards();
+      await saveState();
+      renderAll();
+      openRecordModal(card.id);
+      showToast('記録を更新しました');
+    }
+
+    async function handleDeleteRecord() {
+      const btn = document.getElementById('btn-delete-rec');
+      if (!deleteArmed) {
+        deleteArmed = true;
+        if (btn) {
+          btn.classList.add('armed');
+          btn.textContent = 'もう一度押して削除';
+        }
+        return;
+      }
+      const id = activeModalCardId;
+      state.cards = state.cards.filter(c => c.id !== id);
+      state.pins = state.pins.filter(p => p !== id);
+      state.aiTunnels = state.aiTunnels.filter(t => t.fromCardId !== id && t.toCardId !== id);
+      delete state.cardBoost[id];
+      rebuildEdgesFromCards();
+      await saveState();
+      closeModal('record-modal');
+      renderAll();
+      showToast('記録を削除しました');
+    }
+
+    function openPageModal(sourceId) {
+      const src = getSourceById(sourceId);
+      if (!src) return;
+      photoRotation = 0;
+      photoZoomed = false;
+
+      document.getElementById('pm-title').textContent = src.label || src.id;
+      const imgUrl = resolveImageUrl(src.image);
+      const linkedCards = state.cards.filter(c => c.sourceId === sourceId);
+      const excerpts = state.excerpts.filter(ex => ex.sourceId === sourceId);
+
+      const photoHtml = imgUrl ? `
+        <div class="photo-viewer">
+          <div id="pm-photo-stage" class="photo-stage">
+            <img id="pm-photo-img" src="${imgUrl}" alt="">
+          </div>
+          <div class="photo-toolbar">
+            <span>${esc(src.label || '')}</span>
+            <div class="photo-toolbar-btns">
+              <button class="photo-tool-btn" onclick="rotatePhoto('pm-photo-img', -90)">左90°</button>
+              <button class="photo-tool-btn" onclick="rotatePhoto('pm-photo-img', 90)">右90°</button>
+              <button class="photo-tool-btn" onclick="toggleZoom('pm-photo-stage')">拡大</button>
+            </div>
+          </div>
+        </div>
+      ` : `<div class="empty-note">画像なし</div>`;
+
+      const cardsHtml = linkedCards.length ? `
+        <div class="section-head"><span class="section-title">この紙面の記録（${linkedCards.length}）</span></div>
+        ${linkedCards.map(c => `
+          <div class="neighbor-item" onclick="closeModal('page-modal'); openRecordModal('${esc(c.id)}')">
+            <span class="neighbor-title">${esc(c.title)}</span>
+            <span class="badge">${esc(regionLabel(c.region) || '全')}</span>
+          </div>
+        `).join('')}
+      ` : '';
+
+      const excerptsHtml = excerpts.length ? `
+        <div class="section-head"><span class="section-title">抜き書き</span></div>
+        ${excerpts.map(ex => `<div class="excerpt-item">${esc(ex.text)}</div>`).join('')}
+      ` : '';
+
+      document.getElementById('pm-body').innerHTML = photoHtml + cardsHtml + excerptsHtml;
+      document.getElementById('page-modal').classList.add('open');
+    }
+
+    function rotatePhoto(imgId, delta) {
+      photoRotation = (photoRotation + delta) % 360;
+      const img = document.getElementById(imgId);
+      if (img) img.style.transform = `rotate(${photoRotation}deg)`;
+    }
+
+    function toggleZoom(stageId) {
+      photoZoomed = !photoZoomed;
+      const stage = document.getElementById(stageId);
+      if (stage) stage.classList.toggle('zoomed', photoZoomed);
+    }
+
+    async function toggleCurrentPin() {
+      if (!activeModalCardId) return;
+      const idx = state.pins.indexOf(activeModalCardId);
+      if (idx >= 0) state.pins.splice(idx, 1);
+      else state.pins.push(activeModalCardId);
+      await saveState();
+
+      const btn = document.getElementById('rm-pin-btn');
+      const isPinned = state.pins.includes(activeModalCardId);
+      btn.classList.toggle('pinned', isPinned);
+      btn.textContent = isPinned ? '標本済' : '標本';
+      renderNest();
+    }
+
+    function jumpToWordFromModal(word) {
+      closeModal('record-modal');
+      switchTab('links');
+      hopToWord(word);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function closeModalOnBackdrop(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    // =========================================================================
+    // 9. 搬入（ZIP / data.json / 写真・メモ / JSON配列 / バックアップ）
+    // =========================================================================
+    async function processArchiveFile(file) {
+      if (!file) return;
+      const statusEl = document.getElementById('zip-status');
+      statusEl.textContent = '読込中...';
+
+      try {
+        const lower = file.name.toLowerCase();
+        if (lower.endsWith('.zip')) {
+          const buf = await file.arrayBuffer();
+          const entries = await extractZipEntries(buf);
+          const dataEntry = entries.find(e => /(^|\/)data\.json$/i.test(e.name));
+          if (!dataEntry) throw new Error('ZIP内に data.json がありません');
+
+          const jsonBytes = await decompressEntry(dataEntry);
+          const dataset = JSON.parse(new TextDecoder('utf-8').decode(jsonBytes));
+
+          await storeClear('images');
+          blobUrlMap.forEach(u => URL.revokeObjectURL(u));
+          blobUrlMap.clear();
+
+          const imgEntries = entries.filter(e => /\.(jpe?g|png|webp|gif)$/i.test(e.name));
+          let count = 0;
+          for (const ie of imgEntries) {
+            const raw = await decompressEntry(ie);
+            const ext = ie.name.split('.').pop().toLowerCase();
+            const mime = ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg';
+            const blob = new Blob([raw], { type: mime });
+            const normalized = ie.name.replace(/^.*?(images\/)/i, '$1');
+            await storePut('images', normalized, blob);
+            const url = URL.createObjectURL(blob);
+            blobUrlMap.set(normalized, url);
+            const base = normalized.split('/').pop();
+            if (base) blobUrlMap.set(base, url);
+            count++;
+            if (count % 15 === 0 || count === imgEntries.length) {
+              statusEl.textContent = `展開中 ${count}/${imgEntries.length}`;
+            }
+          }
+
+          await initDataset(dataset, false);
+          statusEl.textContent = `完了: 記録 ${state.cards.length} ・ 写真 ${count}`;
+          renderAll();
+          switchTab('nest');
+          showToast(`ZIP展開: 記録 ${state.cards.length} / 写真 ${count}`);
+        } else if (lower.endsWith('.json')) {
+          const parsed = JSON.parse(await file.text());
+          if (Array.isArray(parsed)) {
+            const n = await appendSimpleCards(parsed);
+            statusEl.textContent = `追記: +${n}`;
+            renderAll();
+            switchTab('nest');
+            showToast(`追記 +${n}`);
+          } else if (parsed && Array.isArray(parsed.cards)) {
+            await initDataset(parsed, Boolean(parsed.wordEdges));
+            statusEl.textContent = `完了: 記録 ${state.cards.length}`;
+            renderAll();
+            switchTab('nest');
+            showToast(`JSON読込: 記録 ${state.cards.length}`);
+          } else {
+            throw new Error('非対応のJSON形式');
+          }
+        } else {
+          throw new Error('.zip または .json を選択してください');
+        }
+      } catch (err) {
+        statusEl.textContent = `エラー: ${err.message}`;
+        showToast(err.message);
+      }
+    }
+
+    function handleArchiveUpload(e) {
+      const file = e.target.files?.[0];
+      if (file) processArchiveFile(file);
+      e.target.value = '';
+    }
+
+    async function appendSimpleCards(arr) {
+      let added = 0;
+      arr.forEach((item, i) => {
+        if (!item || typeof item !== 'object') return;
+        const card = {
+          id: 'imp-' + Date.now() + '-' + i,
+          kind: 'notebook',
+          title: item.title || '無題',
+          text: item.body || item.text || '',
+          tags: Array.isArray(item.topics) ? item.topics : (Array.isArray(item.tags) ? item.tags : []),
+          region: item.region || 'whole',
+          sourceId: item.sourceId || null,
+          date: item.date || getTodayString()
+        };
+        state.cards.unshift(card);
+        addCooccurrence(card.tags, 2.2);
+        state.cardBoost[card.id] = 2.0;
+        added++;
+      });
+      await saveState();
+      return added;
+    }
+
+    async function submitJsonArray() {
+      const raw = document.getElementById('json-array-input').value.trim();
+      if (!raw) return;
+      try {
+        const arr = JSON.parse(raw);
+        if (!Array.isArray(arr)) throw new Error('配列形式ではありません');
+        const n = await appendSimpleCards(arr);
+        document.getElementById('json-array-input').value = '';
+        renderAll();
+        switchTab('nest');
+        showToast(`追記 +${n}`);
+      } catch (err) {
+        showToast(`JSONエラー: ${err.message}`);
+      }
+    }
+
+    function handlePhotoSelect(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      pendingPhotoBlob = file;
+      pendingPhotoMime = file.type || 'image/jpeg';
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const dataUrl = ev.target.result;
+        pendingPhotoBase64 = dataUrl.split(',')[1];
+        document.getElementById('photo-preview-img').src = dataUrl;
+        document.getElementById('photo-preview-box').classList.add('has-img');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearPhotoInput() {
+      pendingPhotoBlob = null;
+      pendingPhotoBase64 = null;
+      pendingPhotoMime = null;
+      document.getElementById('note-photo-input').value = '';
+      document.getElementById('photo-preview-box').classList.remove('has-img');
+    }
+
+    async function submitNoteIntake() {
+      const manualTitle = (document.getElementById('note-title-input').value || '').trim();
+      const memo = (document.getElementById('note-memo-input').value || '').trim();
+      const manualTags = (document.getElementById('note-tags-input').value || '')
+        .split(/[,、\s]+/)
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      if (!pendingPhotoBase64 && !memo && !manualTitle) {
+        showToast('写真・見出し・メモのいずれかを入力してください');
+        return;
+      }
+
+      const btn = document.getElementById('btn-add-note');
+      btn.disabled = true;
+      btn.textContent = state.apiKey ? '抽出中...' : '保存中...';
+
+      try {
+        let extracted = null;
+        if (state.apiKey) {
+          const topTags = getWordScores().slice(0, 60).map(x => x.word);
+          const prompt = `入力された手書きノート画像またはメモから「title（20文字以内）」「text（簡潔な事実・内容のみ、解説や推測は禁止）」「tags（3〜6語）」をJSONで返せ。既存語彙に近い表記があれば既存語彙に合わせること。
+既存語彙: ${topTags.join(', ')}${manualTitle ? `\n見出し候補: ${manualTitle}` : ''}${memo ? `\nメモ: ${memo}` : ''}`;
+
+          const parts = [{ text: prompt }];
+          if (pendingPhotoBase64) {
+            parts.push({ inlineData: { mimeType: pendingPhotoMime, data: pendingPhotoBase64 } });
+          }
+
+          try {
+            extracted = await callGeminiJSON({
+              contents: [{ role: 'user', parts }],
+              generationConfig: {
+                responseMimeType: 'application/json',
+                responseSchema: {
+                  type: 'OBJECT',
+                  properties: {
+                    title: { type: 'STRING' },
+                    text: { type: 'STRING' },
+                    tags: { type: 'ARRAY', items: { type: 'STRING' } }
+                  },
+                  required: ['title', 'text', 'tags']
+                }
+              }
+            }, 1);
+          } catch (err) {
+            extracted = null;
+          }
+        }
+
+        const finalTitle = manualTitle || extracted?.title || (memo ? memo.split('\n')[0].slice(0, 20) : `取込${String(state.sources.length + 1).padStart(2, '0')}`);
+        const finalText = memo || extracted?.text || '';
+        const mergedTags = [...new Set([...manualTags, ...(Array.isArray(extracted?.tags) ? extracted.tags : [])].filter(Boolean))];
+        const finalTags = mergedTags.length ? mergedTags : ['未整理'];
+
+        let sourceId = null;
+        if (pendingPhotoBlob) {
+          sourceId = 'src-' + Date.now();
+          const key = `images/${sourceId}.jpg`;
+          await storePut('images', key, pendingPhotoBlob);
+          const url = URL.createObjectURL(pendingPhotoBlob);
+          blobUrlMap.set(key, url);
+          blobUrlMap.set(`${sourceId}.jpg`, url);
+          state.sources.push({
+            id: sourceId,
+            book: '',
+            label: `取込${String(state.sources.length + 1).padStart(2, '0')}`,
+            image: key
+          });
+        }
+
+        const newCard = {
+          id: 'note-' + Date.now(),
+          kind: pendingPhotoBlob ? 'notebook' : 'idea',
+          title: finalTitle,
+          text: finalText,
+          tags: finalTags,
+          region: 'whole',
+          sourceId,
+          date: getTodayString()
+        };
+
+        state.cards.unshift(newCard);
+        addCooccurrence(newCard.tags, 2.4);
+        state.cardBoost[newCard.id] = 2.5;
+        if (newCard.tags[0]) state.centerWord = newCard.tags[0];
+        await saveState();
+
+        clearPhotoInput();
+        document.getElementById('note-title-input').value = '';
+        document.getElementById('note-memo-input').value = '';
+        document.getElementById('note-tags-input').value = '';
+        renderAll();
+        switchTab('nest');
+        showToast(`追加: ${newCard.title}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '追加';
+      }
+    }
+
+    function exportBackupJson() {
+      const payload = {
+        format: 'hakiria-standalone-backup-1',
+        exportedAt: new Date().toISOString(),
+        cycle: state.cycle,
+        lastAddedTunnels: state.lastAddedTunnels,
+        lastMetabolismDate: state.lastMetabolismDate,
+        sources: state.sources,
+        cards: state.cards,
+        links: state.links,
+        excerpts: state.excerpts,
+        pins: state.pins,
+        wordEdges: state.wordEdges,
+        aiTunnels: state.aiTunnels,
+        cardBoost: state.cardBoost
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `hakiria_backup_${getTodayString()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('バックアップ出力完了');
+    }
+
+    // =========================================================================
+    // 9.5 PWAパッケージ（ZIP）生成・書き出し（外部ライブラリ不要）
+    // =========================================================================
+    const CRC32_TABLE = (() => {
+      const t = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+        t[i] = c >>> 0;
+      }
+      return t;
+    })();
+
+    function calcCrc32(bytes) {
+      let c = 0xffffffff;
+      for (let i = 0; i < bytes.length; i++) {
+        c = CRC32_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+      }
+      return (c ^ 0xffffffff) >>> 0;
+    }
+
+    /**
+     * 非圧縮(Store)ZIPを純JSで組み立ててBlobを返す
+     * @param {Array<{name: string, data: Uint8Array}>} files
+     */
+    function buildZipBlob(files) {
+      const enc = new TextEncoder();
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+
+      for (const f of files) {
+        const nameBytes = enc.encode(f.name);
+        const data = f.data;
+        const crc = calcCrc32(data);
+
+        // Local File Header (30 bytes + name)
+        const lh = new ArrayBuffer(30 + nameBytes.length);
+        const lv = new DataView(lh);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0x0800, true); // UTF-8
+        lv.setUint16(8, 0, true);      // Store
+        lv.setUint16(10, 0, true);
+        lv.setUint16(12, 0, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, data.length, true);
+        lv.setUint32(22, data.length, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lv.setUint16(28, 0, true);
+        new Uint8Array(lh, 30).set(nameBytes);
+        localParts.push(new Uint8Array(lh), data);
+
+        // Central Directory Header (46 bytes + name)
+        const ch = new ArrayBuffer(46 + nameBytes.length);
+        const cv = new DataView(ch);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint16(12, 0, true);
+        cv.setUint16(14, 0, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, data.length, true);
+        cv.setUint32(24, data.length, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint16(30, 0, true);
+        cv.setUint16(32, 0, true);
+        cv.setUint16(34, 0, true);
+        cv.setUint16(36, 0, true);
+        cv.setUint32(38, 0, true);
+        cv.setUint32(42, offset, true);
+        new Uint8Array(ch, 46).set(nameBytes);
+        centralParts.push(new Uint8Array(ch));
+
+        offset += 30 + nameBytes.length + data.length;
+      }
+
+      const cdSize = centralParts.reduce((s, p) => s + p.length, 0);
+      const eocd = new ArrayBuffer(22);
+      const ev = new DataView(eocd);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(4, 0, true);
+      ev.setUint16(6, 0, true);
+      ev.setUint16(8, files.length, true);
+      ev.setUint16(10, files.length, true);
+      ev.setUint32(12, cdSize, true);
+      ev.setUint32(16, offset, true);
+      ev.setUint16(20, 0, true);
+
+      return new Blob([...localParts, ...centralParts, new Uint8Array(eocd)], { type: 'application/zip' });
+    }
+
+    /**
+     * 承認済みハキリアリSVGを指定サイズのPNGバイト列にレンダリング
+     */
+    function renderIconPngBytes(size) {
+      return new Promise((resolve, reject) => {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 44 44" fill="none">
+          <rect width="44" height="44" fill="#f7f8f4"/>
+          <circle cx="22" cy="22" r="19.5" fill="#e6efe9"/>
+          <path d="M21.4 27.0 C22.0 16.0, 28.2 8.8, 36.2 7.6 C39.6 13.4, 39.4 19.6, 36.6 24.0 C31.6 19.8, 25.2 21.0, 22.1 27.6 Z" fill="#2d6e3e"/>
+          <path d="M22.4 26.0 C25.4 19.2, 30.0 13.2, 35.2 8.8" stroke="#4f945f" stroke-width="0.9" stroke-linecap="round"/>
+          <path d="M16.4 29.4 L14.4 27.4 L11.4 33.4 M18.4 29.2 L19.8 31.2 L20.8 33.4" stroke="#a97564" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M16.6 29.4 L13.8 26.8 L9.2 33.6 M17.7 29.5 L16.8 31.3 L15.6 33.6 M18.8 29.0 L20.5 30.8 L22.0 33.6" stroke="#7a3e2d" stroke-width="1.0" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M21.4 26.6 L22.8 25.0 L23.8 25.6 M21.0 26.4 L22.0 24.8" stroke="#7a3e2d" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <ellipse cx="13.2" cy="28.4" rx="2.3" ry="1.55" transform="rotate(-18 13.2 28.4)" fill="#7a3e2d"/>
+          <path d="M15.3 29.0 L16.3 29.2" stroke="#7a3e2d" stroke-width="0.95" stroke-linecap="round"/>
+          <ellipse cx="17.8" cy="28.8" rx="1.7" ry="0.95" transform="rotate(-12 17.8 28.8)" fill="#7a3e2d"/>
+          <ellipse cx="20.6" cy="27.5" rx="1.4" ry="1.15" transform="rotate(-24 20.6 27.5)" fill="#7a3e2d"/>
+        </svg>`;
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, size, size);
+          canvas.toBlob(async (blob) => {
+            if (!blob) return reject(new Error('PNG生成失敗'));
+            resolve(new Uint8Array(await blob.arrayBuffer()));
+          }, 'image/png');
+        };
+        img.onerror = () => reject(new Error('SVG読込失敗'));
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      });
+    }
+
+    async function exportPwaZip() {
+      const btn = document.getElementById('btn-export-pwa');
+      if (btn) { btn.disabled = true; btn.textContent = '生成中...'; }
+      try {
+        const enc = new TextEncoder();
+        const htmlText = initialCleanHtml || ('<!DOCTYPE html>\n' + document.documentElement.outerHTML);
+        const manifestText = JSON.stringify({
+          name: 'ハキリア hakiria',
+          short_name: 'ハキリア',
+          start_url: './index.html',
+          display: 'standalone',
+          background_color: '#f7f8f4',
+          theme_color: '#f7f8f4',
+          icons: [
+            { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+            { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
+        }, null, 2);
+
+        const swText = `const CACHE_NAME = 'hakiria-pwa-v3';
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)));
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('hakiria-pwa-') && k !== CACHE_NAME).map((k) => caches.delete(k))))
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET') return;
+  const url = new URL(e.request.url);
+  if (url.origin !== self.location.origin) return;
+  e.respondWith(
+    caches.match(e.request, {cacheName: CACHE_NAME}).then((cached) => {
+      const fetched = fetch(e.request).then((res) => {
+        if (res && res.status === 200) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(e.request, clone));
+        }
+        return res;
+      }).catch(() => cached);
+      return cached || fetched;
+    })
+  );
+});
+`;
+
+        const readmeText = `ハキリア (hakiria) スタンドアロンアプリ版 (PWA) v3
+
+【構成】
+- index.html            本体（明朝体ヘッダー・ゼロCDN・IndexedDB永続化・ZIP展開・自動代謝内蔵）
+- manifest.webmanifest  Android Chrome「アプリをインストール」設定
+- sw.js                 オフライン起動用 Service Worker
+- icon-192.png / 512.png アプリアイコン（円弧切り欠き葉片・ハキリアリ）
+
+【Androidスマホへのインストール手順】
+1. このZIPを展開し、中身を GitHub Pages / Cloudflare Pages / Netlify 等の静的ホスティング（HTTPS）へ配置する。
+2. AndroidのChromeでそのURLを開く。
+3. 右上メニュー →「アプリをインストール」を実行。
+4. ホーム画面の「ハキリア」アイコンから起動し、「搬入」タブから既存のZIPまたはJSONを読み込む。
+`;
+
+        const [icon192, icon512] = await Promise.all([
+          renderIconPngBytes(192),
+          renderIconPngBytes(512)
+        ]);
+
+        const zipBlob = buildZipBlob([
+          { name: 'index.html', data: enc.encode(htmlText) },
+          { name: 'manifest.webmanifest', data: enc.encode(manifestText) },
+          { name: 'sw.js', data: enc.encode(swText) },
+          { name: 'icon-192.png', data: icon192 },
+          { name: 'icon-512.png', data: icon512 },
+          { name: 'README.txt', data: enc.encode(readmeText) }
+        ]);
+
+        const url = URL.createObjectURL(zipBlob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `hakiria-pwa-v3_${getTodayString()}.zip`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('PWA一式ZIPを出力しました');
+      } catch (err) {
+        showToast(`PWA書き出し失敗: ${err.message}`);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'PWA一式ZIP書き出し'; }
+      }
+    }
+
+    function openResetConfirm() {
+      document.getElementById('reset-modal').classList.add('open');
+    }
+
+    async function executeReset() {
+      await storeClear('kv');
+      await storeClear('images');
+      blobUrlMap.forEach(u => URL.revokeObjectURL(u));
+      blobUrlMap.clear();
+      await initDataset(SAMPLE_DATA, false);
+      closeModal('reset-modal');
+      renderAll();
+      switchTab('nest');
+      showToast('初期化完了');
+    }
+
+    // =========================================================================
+    // 10. ナビゲーション・ドラッグ&ドロップ・起動時自動代謝（方式A）
+    // =========================================================================
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      const panel = document.getElementById('tab-' + tab);
+      const btn = document.querySelector(`.nav-btn[data-tab="${tab}"]`);
+      if (panel) panel.classList.add('active');
+      if (btn) btn.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      // 描画前のクリーンなHTMLを保持（PWA書き出し用）
+      initialCleanHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+      // PWAホスティング時のService Worker登録
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+
+      // ドラッグ&ドロップ設定
+      const dz = document.getElementById('zip-drop-zone');
+      if (dz) {
+        dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); });
+        dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+        dz.addEventListener('drop', e => {
+          e.preventDefault();
+          dz.classList.remove('dragover');
+          const file = e.dataTransfer?.files?.[0];
+          if (file) processArchiveFile(file);
+        });
+      }
+
+      await loadState();
+      renderAll();
+
+      // 方式A：日付が変わっていれば起動時に1回だけ自動で代謝を実行
+      const today = getTodayString();
+      if (state.lastMetabolismDate && state.lastMetabolismDate !== today && state.cards.length >= 2) {
+        await triggerMetabolism(true);
+      }
+    });
+  </script>
+
+</body></html>
