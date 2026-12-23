@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hakiria-pwa-v4.1';
+const CACHE_NAME = 'hakiria-pwa-v4.2';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {

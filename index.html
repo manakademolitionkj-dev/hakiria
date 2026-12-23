@@ -1244,12 +1244,19 @@
         </div>
         <!-- ZIP / data.json / catalog.json -->
         <div class="intake-block">
+          <h2 class="intake-block-title">記録の移行</h2>
+          <button type="button" style="width:100%;padding:16px;background:#245637;color:white;border:0;border-radius:12px;font-size:16px;font-weight:bold" onclick="document.getElementById('local-import').click()">移行ファイルを選ぶ</button>
+          <input id="local-import" type="file" hidden onchange="loadTransfer(this)">
+          <p style="font-size:13px;line-height:1.6">ダウンロードした Hakiria-transfer…html または移行元の ZIP を選択してください。既存の記録は上書きしません。</p>
+          <div id="transfer-status" role="status" style="overflow-wrap:anywhere"></div>
+        </div>
+        <div class="intake-block">
           <h2 class="intake-block-title">ZIP / JSON 搬入</h2>
           <label id="zip-drop-zone" class="drop-zone" for="zip-file-input">
             <div class="drop-zone-main">ファイルを選択またはドロップ</div>
             <div class="drop-zone-sub">hakiria-portable-....zip / export.zip / data.json / catalog.json</div>
           </label>
-          <input id="zip-file-input" type="file" accept=".zip,.json" style="display:none;" onchange="handleArchiveUpload(event)">
+          <input id="zip-file-input" type="file" accept=".zip,.json,.html" style="display:none;" onchange="handleArchiveUpload(event)">
           <div id="zip-status" class="intake-status"></div>
         </div>
 
@@ -2497,6 +2504,36 @@ topicAは記録Aの語から1つ、topicBは記録Bの語から1つ選ぶこと�
       return !(state.cards.length || (photos && blobUrlMap.size)) || confirm('現在の記録 ' + state.cards.length + ' 件' + (photos ? 'と写真' : '') + 'を、搬入する記録 ' + dataset.cards.length + ' 件' + (photos ? 'と写真' : '') + 'に置き換えます。続けますか？');
     }
 
+    async function loadTransfer(input) {
+      const file=input.files[0]; if(!file)return;
+      input.value='';
+      const status=document.getElementById('transfer-status');
+      status.textContent='移行ファイルを確認中…';
+      try {
+        if(file.size>40000000)throw Error('移行ファイルを選び直してください。');
+        let bytes;
+        if((await file.slice(0,2).text())==='PK') bytes=await file.arrayBuffer();
+        else {
+          const html=await file.text();
+          const mark='id=data>';
+          const start=html.indexOf(mark), end=html.indexOf('<',start+mark.length);
+          if(start<0||end<0)throw Error('Hakiria-transfer のHTMLを選んでください。');
+          const raw=atob(html.slice(start+mark.length,end));
+          const data=new Uint8Array(raw.length);
+          for(let i=0;i<raw.length;i++)data[i]=raw.charCodeAt(i);
+          bytes=data.buffer;
+        }
+            const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');
+            if(hash!=='4f4fdac4c84bd80744a23abf72bba6d9bbe42d70a78d0e496a9841c19ed971f8') throw Error('移行ファイルが一致しません。');
+            if(state.cards.length || state.sources.length || blobUrlMap.size || (await storeGet('kv','state'))?.cards?.length) throw Error('端末に既存の記録があります。上書きせず中止しました。');
+            if(!confirm('この端末のハキリアに移行ファイルの記録と写真を保存しますか？')) throw Error('移行を中止しました。');
+
+        status.textContent='保存中…';
+        await processArchiveFile(new File([bytes],'transfer.zip'),true);
+        status.textContent=document.getElementById('zip-status').textContent;
+      } catch(e){status.textContent=e.message;}
+    }
+
     async function processArchiveFile(file, onlyEmpty=false) {
       if (!file) return;
       const statusEl = document.getElementById('zip-status');
@@ -2600,7 +2637,7 @@ topicAは記録Aの語から1つ、topicBは記録Bの語から1つ選ぶこと�
           statusEl.textContent = `完了: 記録 ${state.cards.length} ・ 写真 ${count}`;
           renderAll();
           switchTab('nest');
-          showToast(`ZIP展開: 記録 ${state.cards.length} / 写真 ${count}`);
+          showToast(`保存完了: 記録 ${state.cards.length} / 写真 ${count}`);
         } else if (lower.endsWith('.json')) {
           const parsed = JSON.parse(await file.text());
           if (Array.isArray(parsed)) {
@@ -2631,7 +2668,8 @@ topicAは記録Aの語から1つ、topicBは記録Bの語から1つ選ぶこと�
 
     function handleArchiveUpload(e) {
       const file = e.target.files?.[0];
-      if (file) processArchiveFile(file);
+      if (file && /[.]html?$/i.test(file.name)) loadTransfer({files:[file]});
+      else if (file) processArchiveFile(file);
       e.target.value = '';
     }
 
@@ -2967,7 +3005,7 @@ topicAは記録Aの語から1つ、topicBは記録Bの語から1つ選ぶこと�
           ]
         }, null, 2);
 
-        const swText = `const CACHE_NAME = 'hakiria-pwa-v4.1';
+        const swText = `const CACHE_NAME = 'hakiria-pwa-v4.2';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -3101,7 +3139,8 @@ self.addEventListener('fetch', (e) => {
           e.preventDefault();
           dz.classList.remove('dragover');
           const file = e.dataTransfer?.files?.[0];
-          if (file) processArchiveFile(file);
+          if (file && /[.]html?$/i.test(file.name)) loadTransfer({files:[file]});
+      else if (file) processArchiveFile(file);
         });
       }
 
@@ -3109,6 +3148,11 @@ self.addEventListener('fetch', (e) => {
       renderAll();
 
 
+      if (new URLSearchParams(location.search).has('import')) {
+        switchTab('intake');
+        history.replaceState(null,'',location.pathname);
+        return;
+      }
       if (location.hash === '#local-transfer' && window.opener) {
         const src=window.opener;
         const notice=document.createElement('div');
