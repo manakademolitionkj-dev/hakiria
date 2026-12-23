@@ -1,8 +1,8 @@
-const CACHE_NAME = 'hakiria-pwa-v3';
+const CACHE_NAME = 'hakiria-pwa-v4';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)));
+  e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS.map(path => new Request(path,{cache:"reload"})))));
   self.skipWaiting();
 });
 
@@ -16,7 +16,7 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin || !ASSETS.some(path => new URL(path,self.location.href).href === url.href)) return;
   e.respondWith(
     caches.match(e.request, {cacheName: CACHE_NAME}).then((cached) => {
       const fetched = fetch(e.request).then((res) => {
