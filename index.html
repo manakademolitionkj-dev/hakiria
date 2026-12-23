@@ -2497,7 +2497,7 @@ topicAは記録Aの語から1つ、topicBは記録Bの語から1つ選ぶこと�
       return !(state.cards.length || (photos && blobUrlMap.size)) || confirm('現在の記録 ' + state.cards.length + ' 件' + (photos ? 'と写真' : '') + 'を、搬入する記録 ' + dataset.cards.length + ' 件' + (photos ? 'と写真' : '') + 'に置き換えます。続けますか？');
     }
 
-    async function processArchiveFile(file) {
+    async function processArchiveFile(file, onlyEmpty=false) {
       if (!file) return;
       const statusEl = document.getElementById('zip-status');
       statusEl.textContent = '読込中...';
@@ -2568,9 +2568,22 @@ topicAは記録Aの語から1つ、topicBは記録Bの語から1つ選ぶこと�
               tx.onabort=()=>reject(tx.error || new Error('保存できませんでした'));
               try {
                 const images=tx.objectStore('images');
-                images.clear();
-                staged.forEach((blob,key)=>images.put(blob,key));
-                tx.objectStore('kv').put(state,'state');
+                const save=()=>{
+                  images.clear();
+                  staged.forEach((blob,key)=>images.put(blob,key));
+                  tx.objectStore('kv').put(state,'state');
+                };
+                if (!onlyEmpty) save();
+                else {
+                  const existing=tx.objectStore('kv').get('state');
+                  const amount=images.count();
+                  amount.onsuccess=()=>{
+                    if(amount.result || existing.result?.cards?.length || existing.result?.sources?.length) {
+                      reject(new Error('記録があるため移行を中止しました。'));tx.abort();return;
+                    }
+                    save();
+                  };
+                }
               } catch(e) {tx.abort();reject(e);}
             });
           } catch(e) {state=before;throw e;}
@@ -2954,7 +2967,7 @@ topicAは記録Aの語から1つ、topicBは記録Bの語から1つ選ぶこと�
           ]
         }, null, 2);
 
-        const swText = `const CACHE_NAME = 'hakiria-pwa-v4';
+        const swText = `const CACHE_NAME = 'hakiria-pwa-v4.1';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -3095,6 +3108,38 @@ self.addEventListener('fetch', (e) => {
       await loadState();
       renderAll();
 
+
+      if (location.hash === '#local-transfer' && window.opener) {
+        const src=window.opener;
+        const notice=document.createElement('div');
+        notice.style.cssText='position:fixed;top:0;left:0;right:0;z-index:999999;background:#203c30;color:white;padding:18px;text-align:center;';
+        document.body.append(notice);
+        const tell=t=>{notice.textContent=t;};
+        tell('端末内で移行ファイルを確認しています…');
+        const timer=setTimeout(()=>tell('接続できませんでした。移行ファイルとアプリを同じChromeで開いてください。'),15000);
+        const receive=async e=>{
+          if(e.source!==src || e.data?.type!=='hakiria-local-v1' || !(e.data.bytes instanceof ArrayBuffer))return;
+          clearTimeout(timer);window.removeEventListener('message',receive);
+          try {
+            const bytes=e.data.bytes;
+            const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');
+            if(hash!=='4f4fdac4c84bd80744a23abf72bba6d9bbe42d70a78d0e496a9841c19ed971f8') throw Error('移行ファイルが一致しません。');
+            if(state.cards.length || state.sources.length || blobUrlMap.size || (await storeGet('kv','state'))?.cards?.length) throw Error('端末に既存の記録があります。上書きせず中止しました。');
+            if(!confirm('この端末のハキリアに移行ファイルの記録と写真を保存しますか？')) throw Error('移行を中止しました。');
+            tell('写真と記録を保存しています。この画面でお待ちください。');
+            await processArchiveFile(new File([bytes],'transfer.zip'),true);
+            const saved=await storeGet('kv','state');
+            const images=await storeGetAllImages();
+            if(!saved || !state.cards.length || !images.length || saved.cards.length!==state.cards.length)throw Error(document.getElementById('zip-status').textContent || '保存を確認できませんでした。');
+            tell('保存完了　記録 '+saved.cards.length+' 件・写真 '+images.length+' 枚');
+            history.replaceState(null,'',location.pathname);
+            setTimeout(()=>notice.remove(),9000);
+          }catch(err){tell(err.message);}
+        };
+        window.addEventListener('message',receive);
+        src.postMessage('hakiria-receive-v1','*');
+        return;
+      }
       // 方式A：日付が変わっていれば起動時に1回だけ自動で代謝を実行
       const today = getTodayString();
       if (state.lastMetabolismDate && state.lastMetabolismDate !== today && state.cards.length >= 2) {
